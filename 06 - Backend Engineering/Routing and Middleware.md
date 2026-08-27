@@ -126,3 +126,7 @@ Because CORS must respond correctly to browser preflight `OPTIONS` requests, whi
 
 > [!challenge]
 > Senior Engineer Challenge: Design a middleware ordering for a chat API that needs CORS, JWT auth, per-user rate limiting, request logging with correlation IDs, and a request-size cap. Justify the exact order and explain what breaks if you swap any two adjacent layers.
+
+---
+> [!info] Next
+> [[Validation]] · Back to [[Software Architecture Roadmap]]

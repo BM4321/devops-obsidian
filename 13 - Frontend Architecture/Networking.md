@@ -226,3 +226,7 @@ The UI should react to intent, not transport. A typed result (`Ok` / `ApiError` 
 
 > [!challenge] Senior Engineer Challenge
 > Users on a flaky 3G network send messages and the app must not duplicate them on the server, must not block the UI, and must surface a clear error when truly failing. Design the send path: (a) how the idempotency key is generated and persisted so it survives app restart mid-request, (b) how you distinguish "network down, keep the message queued" from "server rejected it permanently," (c) the retry schedule (max attempts, backoff, jitter) so you don't hammer the server, and (d) how a 401 mid-flight (token expired during the request) is handled without losing the user's message. Where does the idempotency key live so retries from a *different* device or app relaunch are still safe?
+
+---
+> [!info] Next
+> [[Local Persistence]] · Back to [[Software Architecture Roadmap]]

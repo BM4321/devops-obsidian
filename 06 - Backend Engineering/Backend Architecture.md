@@ -62,3 +62,7 @@ Always — the layering is the default skeleton.
 <summary>Where should the rule "only a conversation member may post" live?</summary>
 In the domain/service layer, so it's enforced by any entry point and is unit-testable without HTTP.
 </details>
+
+---
+> [!info] Next
+> [[Request Lifecycle]] · Back to [[Software Architecture Roadmap]]

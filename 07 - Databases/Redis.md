@@ -224,3 +224,7 @@ Combine: (1) **jittered TTL** so the top rooms don't expire in lockstep; (2) **s
 ## Further Reading
 - Redis official docs — *Persistence*, *Eviction*, *Data types*, *Redis Streams*.
 - Redis in Action (Josiah L. Carlson) — the classic on caching/patterns.
+
+---
+> [!info] Next
+> [[Caching]] · Back to [[Software Architecture Roadmap]]

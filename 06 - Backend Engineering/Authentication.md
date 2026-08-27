@@ -131,3 +131,7 @@ Fast hashes let attackers brute-force millions of guesses per second and are vul
 
 > [!challenge]
 > Senior Engineer Challenge: Design a full auth flow for a chat app that must support (a) email/password with MFA, (b) Google OAuth login, and (c) mobile + web clients. Decide session vs JWT, token lifetime and refresh strategy, revocation, and how you'd handle a leaked token. Justify each choice under the constraint of horizontal scaling.
+
+---
+> [!info] Next
+> [[Authorization]] · Back to [[Software Architecture Roadmap]]

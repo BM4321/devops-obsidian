@@ -185,3 +185,7 @@ A **transaction** is a batch of events sent from one server to another, with a t
 ## Senior Engineer Challenge
 > [!challenge] Senior Challenge
 > A malicious homeserver joins a room and starts sending forged events claiming to be from other users, and also refuses to forward events to some servers (a "split-brain" attack). Design the defenses: how do signatures and auth rules stop forged events, how do you detect a server that selectively withholds events, and how do you handle a server that sends conflicting state to different servers? What are the limits of what signatures can protect against, and what must be handled by policy/trust rather than cryptography? Think before reading further.
+
+---
+> [!info] Next
+> [[Matrix Sync]] · Back to [[Software Architecture Roadmap]]

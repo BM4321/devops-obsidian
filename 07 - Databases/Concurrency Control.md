@@ -141,3 +141,7 @@ Cheapest correct fix: a single atomic guarded update — `UPDATE seats SET statu
 
 ## Further Reading
 - PostgreSQL docs — *Concurrency Control* chapter (MVCC internals, lock modes).
+
+---
+> [!info] Next
+> [[Query Optimization]] · Back to [[Software Architecture Roadmap]]

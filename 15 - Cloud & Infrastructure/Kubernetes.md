@@ -70,3 +70,7 @@ Large systems needing autoscaling, self-healing, multi-host networking, rolling 
 <summary>Why is Kubernetes not a prerequisite in this curriculum's cloud stage?</summary>
 Because most applications start on a single VPS or a small cluster where Docker Compose suffices. k8s is an advanced tool whose operational complexity only pays off at real scale, so it's taught later, optionally.
 </details>
+
+---
+> [!info] Next
+> [[Terraform Concepts]] · Back to [[Software Architecture Roadmap]]

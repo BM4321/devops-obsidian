@@ -189,3 +189,7 @@ The message-reading service connects as a role with SELECT-only grants on the me
 > <details><summary>Reference approach</summary>
 > (1) **Rotate the leaked JWT secret immediately** — an exposed signing key lets anyone forge tokens *tonight*; this is the highest, most irreversible risk. (2) **Stop committing secrets; move to a secret manager** with a scripted rotation — prevents recurrence. (3) **Split DB roles per service with least privilege** — reduces blast radius of any single compromise. (4) **Enable TLS on internal services + mTLS where practical** — stops credential sniffing on the wire. (5) **Add audit logging for admin actions** — you cannot respond to incidents you cannot see. Defer: deep refactors (e.g., full service mesh) until the immediate exposure is closed. Always fix the credential leak before beautifying the rest.
 > </details>
+
+---
+> [!info] Next
+> [[Threat Modeling]] · Back to [[Software Architecture Roadmap]]

@@ -48,3 +48,7 @@ Every public HTTPS endpoint. Automate renewal with certbot.
 <summary>What problem does a certificate solve that TLS encryption alone doesn't?</summary>
 Authentication of the server. Encryption hides content, but without a certificate the client can't verify who it's talking to — a MITM could present their own key. The cert binds the key to a verified domain.
 </details>
+
+---
+> [!info] Next
+> [[TLS]] · Back to [[Software Architecture Roadmap]]

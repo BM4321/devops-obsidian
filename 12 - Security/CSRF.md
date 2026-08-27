@@ -196,3 +196,7 @@ When authentication is **not cookie-based** (e.g., a bearer token in an Authoriz
 > <details><summary>Reference approach</summary>
 > (1) For the cookie-authenticated cross-site endpoints, **mandate anti-CSRF tokens on every state-changing request**, verified constant-time per session, since SameSite=None removes the browser-level defense. Use a double-submit or synchronizer pattern. (2) **Refactor all state-changing operations off GET** to POST/PUT/DELETE — this removes the trivial `<img>`-triggered CSRF and is the correct REST design regardless. (3) For header-token endpoints, **never accept a session cookie as an alternative auth method on the same route**, or an attacker's cross-site form would carry the cookie and satisfy "authenticated" — enforce that these endpoints accept *only* the header token (no cookie fallback) so the browser can't auto-attach auth. (4) Add defense in depth: validate Origin/Referer where feasible and set `Content-Type` requirements. Test each category explicitly (cookie cross-site, cookie same-site, header-only) so no route silently weakens the boundary.
 > </details>
+
+---
+> [!info] Next
+> [[SQL Injection]] · Back to [[Software Architecture Roadmap]]

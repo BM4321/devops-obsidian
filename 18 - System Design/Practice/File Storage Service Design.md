@@ -124,3 +124,7 @@ A single PUT requires the whole object to succeed atomically — one dropped pac
 
 - Object storage concepts in [[Object Storage]].
 - Resumable/multipart transfers and checksum integrity are standard S3 semantics.
+
+---
+> [!info] Next
+> [[System Design Practice Index]] · Back to [[Software Architecture Roadmap]]

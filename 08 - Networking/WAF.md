@@ -51,3 +51,7 @@ A bouncer at the door who checks IDs and weapons *before* guests enter the build
 <summary>Why shouldn't a WAF replace secure application code?</summary>
 WAFs catch known/general patterns but can't understand your app's specific logic or all novel attacks. The app must validate and sanitize input itself; the WAF is an additional layer, not the whole defense.
 </details>
+
+---
+> [!info] Next
+> [[Firewalls]] · Back to [[Software Architecture Roadmap]]

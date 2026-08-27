@@ -163,3 +163,7 @@ If the network write happens first and the app crashes or loses connection, the 
 
 > [!challenge] Senior Engineer Challenge
 > The chat client's local store grows unboundedly: 2 years of history, media files, and a sync outbox, on a 32 GB device. Design the local persistence so the app stays fast and doesn't fill the disk. Consider: (a) how SQLite query performance degrades with table size and what you do (indexes, partitioning), (b) a pruning policy for messages and attachments that preserves what the user needs without deleting history the server still has, (c) how the sync cursor and outbox survive a schema migration, and (d) how you keep the outbox and main store consistent in a crash (transactions). Where must you choose between keeping data vs. freeing space, and who decides?
+
+---
+> [!info] Next
+> [[Offline-First Applications]] · Back to [[Software Architecture Roadmap]]

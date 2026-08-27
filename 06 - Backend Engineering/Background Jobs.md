@@ -112,3 +112,7 @@ Because jobs can fail and be retried. If a job isn't idempotent, a retry re-appl
 
 > [!challenge]
 > Senior Engineer Challenge: Design a background-job system for a chat app that must (a) fan out a message to 10,000 clients without blocking the request, (b) survive worker crashes without losing or duplicating jobs, and (c) retry transient failures with backoff. Specify the queue/broker, idempotency mechanism, retry policy, and dead-letter handling.
+
+---
+> [!info] Next
+> [[Database Fundamentals]] · Back to [[Software Architecture Roadmap]]

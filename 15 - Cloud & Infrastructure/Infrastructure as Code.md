@@ -178,3 +178,7 @@ The same IaC code defines staging and production with different variables, guara
 <summary>Reference approach</summary>
 First, **stop the bleeding**: prevent further console changes and put the environment in a known state. **Import** the drifted resources into state (`terraform import`) so the tool knows they exist and won't try to recreate/destroy them. **Diff carefully**: run `terraform plan` and review each change; for the database, ensure the plan shows no destructive change once imported. **Adopt the code to reality** where the console change was intentional (update the config to match), and **revert** where it wasn't. **Test in staging first** — reproduce the same drift and reconcile there. Then **enforce the rule**: no console changes; all changes via IaC with plan review. The senior answer: import to reconcile state, adopt-or-revert each diff deliberately, validate in staging, and fix the process so drift can't recur.
 </details>
+
+---
+> [!info] Next
+> [[Terraform Concepts]] · Back to [[Software Architecture Roadmap]]

@@ -53,3 +53,7 @@ Reproducible deploys, microservice-ish setups, CI/CD. The basis of [[Docker]] an
 <summary>Why is a container lighter than a VM?</summary>
 A container shares the host OS kernel (isolating via namespaces/cgroups), so it needs no separate guest OS—making it faster to start, smaller, and denser per host than a VM, which runs its own full kernel.
 </details>
+
+---
+> [!info] Next
+> [[Docker]] · Back to [[Software Architecture Roadmap]]

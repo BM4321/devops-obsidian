@@ -68,3 +68,7 @@ Testability, reusability, and reasoning. Each small function has a single respon
 ---
 > [!info] Review
 > Practice daily in [[LAB — Set Up the Toolchain]].
+
+---
+> [!info] Next
+> [[Data Structures]] · Back to [[Software Architecture Roadmap]]

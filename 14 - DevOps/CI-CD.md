@@ -201,3 +201,7 @@ Split the pipeline into fast and slow tiers: run fast unit tests + lint on every
 - *Continuous Delivery* (Humble & Farley).
 - *Accelerate* (Forsgren, Humble, Kim).
 - GitHub Actions / GitLab CI docs.
+
+---
+> [!info] Next
+> [[GitHub Actions]] · Back to [[Software Architecture Roadmap]]

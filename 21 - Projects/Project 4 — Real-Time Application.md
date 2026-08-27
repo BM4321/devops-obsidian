@@ -30,7 +30,7 @@ Add real-time features to the Project 3 backend: a **notification feed** where e
 - [ ] Graceful handling when a client disconnects mid-event
 
 ## Architecture
-FastAPI WebSocket + a connection registry + presence store. On one server this is simple; you'll scale it in Project 7.
+FastAPI WebSocket + a connection registry + presence store. On one server this is simple; you'll scale it in Project 8.
 
 ```mermaid
 flowchart LR

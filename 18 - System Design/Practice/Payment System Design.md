@@ -119,3 +119,7 @@ Updating two balances in two separate writes can **partially apply** (debit done
 
 ## Further Reading
 [[Idempotency]] · [[Exactly-Once Delivery]] · [[Transactions]] · [[High Availability Design]] · [[Consistency Models]]
+
+---
+> [!info] Next
+> [[System Design Practice Index]] · Back to [[Software Architecture Roadmap]]

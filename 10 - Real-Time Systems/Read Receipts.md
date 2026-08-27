@@ -193,3 +193,7 @@ Because a read receipt for message 42 implies messages 1–42 are read. Tying it
 
 > [!challenge] Senior Engineer Challenge
 > A user has 5,000 unread messages across 3 devices. They open the app on their phone and scroll to the bottom, reading all 5,000. Design the read-receipt update so that (a) you don't send 5,000 read events, (b) the other participants see "read" update promptly, (c) the phone, laptop, and tablet all converge to the same read state, and (d) you don't overload Redis with writes. What's the watermark update strategy, and how do you handle the case where the user reads on two devices simultaneously?
+
+---
+> [!info] Next
+> [[Reconnection]] · Back to [[Software Architecture Roadmap]]

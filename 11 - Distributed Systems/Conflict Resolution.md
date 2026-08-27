@@ -68,3 +68,7 @@ Two devices both send a "read receipt" for the same message; or both rename a co
 <summary>Why is Last-Write-Wins with wall-clock timestamps risky?</summary>
 Clock skew: two machines' clocks differ, so the "later" write may be the one with the higher clock even if it happened first. Use monotonic sequence numbers or vector clocks instead.
 </details>
+
+---
+> [!info] Next
+> [[WebSocket Connections]] · Back to [[Software Architecture Roadmap]]

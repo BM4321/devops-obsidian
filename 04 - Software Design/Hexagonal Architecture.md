@@ -76,3 +76,7 @@ Same profile as Clean Architecture: complex cores, testability needs, high exter
 <summary>Is a port the interface or the implementation?</summary>
 The port is the interface (the contract). The adapter is the concrete implementation plugged into it.
 </details>
+
+---
+> [!info] Next
+> [[Flutter Architecture]] · Back to [[Software Architecture Roadmap]]

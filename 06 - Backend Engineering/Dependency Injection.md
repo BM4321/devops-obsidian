@@ -112,3 +112,7 @@ Because the service receives its dependencies from outside, a test can inject fa
 
 > [!challenge]
 > Senior Engineer Challenge: Refactor a chat app's message-sending path so that `MessageService` depends on abstractions (repository, notifier) injected at a composition root. Then write a unit test that verifies the service's behavior using fakes — and explain how you'd swap the real notifier for a queue-backed one without changing the service.
+
+---
+> [!info] Next
+> [[Background Jobs]] · Back to [[Software Architecture Roadmap]]

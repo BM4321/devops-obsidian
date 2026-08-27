@@ -194,3 +194,7 @@ Never trust untrusted input, and rely on defense in depth — no single control 
 > <details><summary>Reference approach</summary>
 > A WAF detects signature/pattern-based attacks but misses **application-logic flaws** the Top Ten itself flags: (1) **A01 Broken Access Control (IDOR)** — a user requests another user's message by ID; this is a missing server-side membership check, not a signature — a WAF sees two identical-looking valid requests. (2) **A04 Insecure Design** — a business rule like "any user can delete any message in a group" is a design flaw, invisible to a pattern-matching WAF. (3) **A07** — a WAF may not stop a slow distributed credential-stuffing campaign if rates look normal. A real review must include: server-side authorization tests per object, threat modeling of the specific design, dependency/component scanning, configuration hardening review, and validated tests (not just a checklist), plus logging/monitoring so you can actually detect the WAF's misses. The WAF is one layer of defense in depth, not the whole program.
 > </details>
+
+---
+> [!info] Next
+> [[XSS]] · Back to [[Software Architecture Roadmap]]

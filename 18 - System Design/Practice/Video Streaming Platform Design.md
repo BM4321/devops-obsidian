@@ -116,3 +116,7 @@ Transcoding is **CPU/GPU-heavy and slow** — doing it synchronously in the uplo
 
 ## Further Reading
 [[CDN]] · [[Object Storage]] · [[When Complexity Is Justified]] · [[Capacity Estimation]] · [[System Design Approach]]
+
+---
+> [!info] Next
+> [[System Design Practice Index]] · Back to [[Software Architecture Roadmap]]

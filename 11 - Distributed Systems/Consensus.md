@@ -159,3 +159,7 @@ You need **per-room ordering** but *not* global total order for every read. Use 
 - Raft paper (Ongaro & Ousterhout, 2014).
 - Paxos Made Simple (Lamport).
 - Kleppmann, *DDIA* chapter 9.
+
+---
+> [!info] Next
+> [[Distributed Locks]] · Back to [[Software Architecture Roadmap]]

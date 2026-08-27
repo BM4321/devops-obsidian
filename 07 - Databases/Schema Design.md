@@ -190,3 +190,7 @@ Keep `messages.body` as the current text (fast, indexable) and add a `message_re
 
 ## Further Reading
 - *Database Design for Mere Mortals* (Michael J. Hernandez) — practical, step-by-step normalization.
+
+---
+> [!info] Next
+> [[Normalization]] · Back to [[Software Architecture Roadmap]]

@@ -250,3 +250,7 @@ Because of the ack-lost case: the client may have processed message 43 and sent 
 
 > [!challenge] Senior Engineer Challenge
 > A mobile network outage drops 50,000 clients simultaneously. Design the reconnection strategy so the servers survive. Consider: (a) how backoff + jitter are tuned, (b) how the server handles the burst of resync requests (each reading history from Redis), (c) how you avoid a thundering herd on the message store, and (d) how you detect that a client has given up vs. is still retrying. What happens to presence during the outage, and how does it recover?
+
+---
+> [!info] Next
+> [[Offline Messaging]] · Back to [[Software Architecture Roadmap]]

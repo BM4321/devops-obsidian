@@ -215,3 +215,7 @@ Because rooms are **append-only event logs** and current state is a **projection
 ## Senior Engineer Challenge
 > [!challenge] Senior Challenge
 > You're asked to add a "read receipts" feature to a Matrix room. Read receipts are per-user, per-event, and must be visible to all participants. Design where this data lives: is it a state event, a timeline event, or something else? How does it replicate across servers? How do you avoid a read-receipt event for *every* message (which would explode the log)? Consider the tradeoff between per-message receipts and the cost of replicating them. Think before reading further.
+
+---
+> [!info] Next
+> [[Matrix Federation]] · Back to [[Software Architecture Roadmap]]

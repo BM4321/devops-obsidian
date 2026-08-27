@@ -124,3 +124,7 @@ Redirects stay untouched (the read path is already fine). Counts: instead of a r
 
 - Kleppmann, *DDIA* — designing data that fits and the read-path caching patterns.
 - This exercise cross-references the [[System Design Approach]] and [[When Complexity Is Justified]] notes.
+
+---
+> [!info] Next
+> [[System Design Practice Index]] · Back to [[Software Architecture Roadmap]]

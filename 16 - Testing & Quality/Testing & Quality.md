@@ -27,7 +27,7 @@ tags:
 > [!abstract] Stage Goal
 > Earn confidence through verification, not vibes. By the end you can design a full test strategy, distribute tests across the pyramid, mock and test units in isolation, exercise the DB and API together, run full user journeys, protect clients with contracts, prove systems under load, and keep an eye on performance and security — all on a chat app and real tooling.
 
-Part of [[Software Architecture Roadmap]] · **Prerequisite: STAGE 6 (Backend) + 7 (Databases) + 9 (APIs).**
+Part of [[Software Architecture Roadmap]] · **Prerequisite: STAGE 3 (Backend) + 4 (Databases) + 5 (APIs).**
 
 ---
 

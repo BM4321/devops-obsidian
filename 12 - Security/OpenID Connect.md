@@ -238,3 +238,7 @@ The ID token is a signed JWT proving the user's identity (who they are) to the c
 > <details><summary>Reference approach</summary>
 > Maintain a **per-issuer allowlist** derived from discovery: for each configured provider, store its `issuer`, `jwks_uri`, and accepted algorithms. Validation: resolve the token's `iss` to its registered provider entry; fail closed if the issuer is unknown. Fetch keys from that provider's JWKS (keyed by `kid` in the header), validate signature against the *issuer-matching* key, then check `aud`, `exp`, `nonce`. For key rotation: providers publish multiple keys in JWKS; rotate the *old* key out only after a grace period, and refresh JWKS with caching, so a token signed by either the old or new key validates during overlap. For user identity: never use the raw `sub` alone — use the composite **`(provider_id, sub)`** as the external identity, and upsert an internal `user` row keyed by that composite; two different providers with the same `sub` must not collide.
 > </details>
+
+---
+> [!info] Next
+> [[Sessions]] · Back to [[Software Architecture Roadmap]]

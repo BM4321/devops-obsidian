@@ -170,3 +170,7 @@ GROUP BY alone gives counts per user per room but not ranking. Use `ROW_NUMBER()
 <summary>Reference approach</summary>
 OFFSET re-scans and discards all previous rows each page, so it degrades O(n) with page depth. Keyset pagination uses `WHERE (created_at, id) < (:last_created, :last_id) ORDER BY created_at DESC LIMIT 50` with an index on `(room_id, created_at DESC, id)`. It reads only the window requested — stable, O(log n). The tradeoff: it breaks "jump to page 5" without a row number lookup.
 </details>
+
+---
+> [!info] Next
+> [[PostgreSQL]] · Back to [[Software Architecture Roadmap]]

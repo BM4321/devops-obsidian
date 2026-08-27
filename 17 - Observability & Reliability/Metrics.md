@@ -211,3 +211,7 @@ A senior answer focuses on *bounded cardinality* and *actionability*:
 4. **Dashboards**: one RED panel per service (rate, error %, p50/p95/p99), one USE infra panel, one SLO/error-budget panel. All charts annotated with SLO threshold lines.
 5. **Alerts**: page on **error-budget burn** (burn rate crossing a threshold for the window) — not on every CPU blip; ticket on sustained p99 > SLO or USE saturation. The senior point: dashboards are for diagnosis, **the SLO error budget decides whether a human gets paged**, and cardinality is controlled by choosing a bounded, low-cardinality label set.
 </details>
+
+---
+> [!info] Next
+> [[Distributed Tracing]] · Back to [[Software Architecture Roadmap]]

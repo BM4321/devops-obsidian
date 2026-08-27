@@ -1,10 +1,10 @@
 ---
-title: "Project 7 — Distributed Chat System"
+title: "Project 8 — Distributed Chat System"
 type: project
 stage: "8 - Distributed Systems"
 status: not-started
 prerequisites:
-  - "[[Project 6 — Production Deployment]]"
+  - "[[Project 7 — Production Deployment]]"
   - "[[Scaling WebSocket Servers]]"
   - "[[Distributed Systems Fundamentals]]"
 related:
@@ -13,7 +13,7 @@ tags:
   - project
 ---
 
-# PROJECT 7 — Distributed Chat System
+# PROJECT 8 — Distributed Chat System
 
 > [!abstract] Outcome
 > Scale the chat app across multiple application servers with Redis pub/sub for fan-out, a load balancer, and a replicated PostgreSQL. Proves you understand distributed systems, replication, and scaling.
@@ -81,4 +81,4 @@ Explain how a message reaches a user on a *different* server, what happens if Re
 
 ---
 > [!info] Next
-> [[Project 8 — Matrix-Based Chat Client]]
+> [[Project 9 — Matrix-Based Chat Client]]

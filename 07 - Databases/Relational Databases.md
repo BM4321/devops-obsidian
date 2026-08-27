@@ -153,3 +153,7 @@ Use a many-to-many join table `room_members(room_id, user_id, role, joined_at)` 
 
 ## Further Reading
 - C.J. Date, *An Introduction to Database Systems* — the theoretical foundation of the relational model.
+
+---
+> [!info] Next
+> [[SQL]] · Back to [[Software Architecture Roadmap]]

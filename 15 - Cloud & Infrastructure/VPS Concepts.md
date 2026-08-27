@@ -210,3 +210,7 @@ It exposes the mechanisms — SSH, systemd, firewalls, process management, backu
 <summary>Reference approach</summary>
 **Contain:** snapshot the disk for forensics, then isolate the box (block outbound, or take it off the network) to stop data exfiltration and lateral movement. **Investigate:** check `journalctl`, `auth.log` for SSH, running processes (`ps auxf`), listening ports (`ss -tlnp`), cron jobs, systemd units, and recently modified files; look for a weak password, exposed service, or unpatched CVE. **Assume the worst:** rotate all secrets/keys that touched the box. **Rebuild, don't patch:** provision a fresh VPS, apply the hardening baseline (non-root user, key-only SSH, UFW default-deny, fail2ban, unattended-upgrades, least-privilege service users), restore from a **tested backup**, and redeploy via IaC so the config is auditable. **Prevent recurrence:** add monitoring/alerting, restrict outbound egress, and treat the incident as a lesson — document it and update the runbook. The senior move is to treat the box as untrusted and rebuild from code, not to try to "clean" it.
 </details>
+
+---
+> [!info] Next
+> [[Compute]] · Back to [[Software Architecture Roadmap]]

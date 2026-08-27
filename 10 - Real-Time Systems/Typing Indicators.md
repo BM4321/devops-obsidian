@@ -187,3 +187,7 @@ The TTL bounds the "is typing" state — if no new event arrives within the TTL,
 
 > [!challenge] Senior Engineer Challenge
 > You're asked to add typing indicators to a chat app with 1M concurrent users. A naive implementation sends a typing event on every keystroke. Design the throttling and TTL strategy so the feature works without flooding Redis or the network. Estimate the event rate at peak, decide the throttle interval and TTL, and explain how you'd handle the case where a user types continuously for 10 minutes. What's the maximum sustained publish rate to Redis, and is it acceptable?
+
+---
+> [!info] Next
+> [[Security Fundamentals]] · Back to [[Software Architecture Roadmap]]

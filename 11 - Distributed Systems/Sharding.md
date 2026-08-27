@@ -171,3 +171,7 @@ For (a): **secondary sharding of the hot key** — detect the hot room, split it
 ## Further Reading
 - Kleppmann, *DDIA* chapter 6 — partitioning (sharding).
 - Consistent hashing (Karger et al., 1997).
+
+---
+> [!info] Next
+> [[Leader Election]] · Back to [[Software Architecture Roadmap]]

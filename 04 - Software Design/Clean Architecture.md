@@ -77,3 +77,7 @@ class GetUserUseCase:
 <summary>In Clean Architecture, which layer decides the shape of the repository interface, the core or the framework?</summary>
 The core defines the port (interface) to express what it needs; the framework supplies an adapter implementing it. The dependency points inward, so the core dictates the contract.
 </details>
+
+---
+> [!info] Next
+> [[Hexagonal Architecture]] · Back to [[Software Architecture Roadmap]]

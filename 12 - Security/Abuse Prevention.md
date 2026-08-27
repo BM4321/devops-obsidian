@@ -225,3 +225,7 @@ A legitimate user with a shared office IP or heavy legitimate usage gets rate-li
 > <details><summary>Reference approach</summary>
 > Layer guest abuse prevention on multiple signals rather than raw IP alone: (1) **Rate limit by IP** with generous-but-bounded limits (stopping a single scraper), combined with (2) **behavioral/velocity detection** — a scraper sends many messages to *many distinct* channels or posts identical/URL-heavy content rapidly, whereas a legit user sends to few channels with varied content; flag those patterns. (3) **Escalating challenge**: when an IP exceeds the guest rate *and* shows bot behavior, require a **CAPTCHA** before more posts — this stops bots while letting a real NAT-shared human solve it once. (4) Use **cookie-based identity** for guests to track per-device behavior, so a legitimate browser behind NAT is distinguished from a headless scraper (which often lacks the cookie/JS). (5) **Content heuristics + quotas** (identical-message spam, URL frequency, per-cookie daily caps). Accepted tradeoff: legitimate heavy shared-IP users may occasionally see a CAPTCHA or brief rate limit — a small UX cost that preserves the service for everyone; and sophisticated distributed scrapers (many IPs, many cookies) will get further, which you accept as residual risk while capping the damage with quotas and content detection.
 > </details>
+
+---
+> [!info] Next
+> [[Docker]] · Back to [[Software Architecture Roadmap]]

@@ -167,3 +167,7 @@ Start with indexing the hot query path — an index on `(room_id, created_at DES
 ## Further Reading
 - PostgreSQL official docs — the *Architecture* and *Performance Tuning* chapters.
 - *PostgreSQL: Up and Running* (Korry Douglas) — practical operational depth.
+
+---
+> [!info] Next
+> [[Schema Design]] · Back to [[Software Architecture Roadmap]]

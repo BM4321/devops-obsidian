@@ -247,3 +247,7 @@ Secrets are stored in GitHub's encrypted Secrets store (repo-level or environmen
 - GitHub Actions official docs — *Workflow syntax* and *Security hardening*.
 - GitHub docs — *Encrypted secrets* and *Environments*.
 - GitHub Actions Marketplace — reusable actions.
+
+---
+> [!info] Next
+> [[Deployment Strategies]] · Back to [[Software Architecture Roadmap]]

@@ -198,3 +198,7 @@ Server-side input validation/allowlisting (reject obviously malformed data) and 
 > <details><summary>Reference approach</summary>
 > Dynamic identifiers/directions must be **allowlisted**, never concatenated directly from user input. Approach: maintain an explicit mapping of permitted sort columns to known-good column names, e.g. `{createdAt: "created_at", sender: "sender_username", size: "len(body)"}`; if the requested key isn't in the allowlist, **reject (or fall back to default)**, never echo it into SQL. For `order`, map to exactly `ASC`/`DESC` via an allowlist (`"asc" -> ASC`, `"desc" -> DESC`), rejecting anything else. This is the general rule: values → parameters; **identifiers (columns, tables) → allowlist**. Never pass user text directly into any identifier position; treat an unknown key as an error/default. Optionally also run the final query through a static linter in CI that flags string-concatenated identifiers.
 > </details>
+
+---
+> [!info] Next
+> [[SSRF]] · Back to [[Software Architecture Roadmap]]

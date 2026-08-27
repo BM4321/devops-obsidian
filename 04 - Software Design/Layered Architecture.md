@@ -59,3 +59,7 @@ Most CRUD and moderate-complexity applications — the pragmatic default.
 <summary>What's the downside of controllers containing business logic?</summary>
 The rules live at the wrong layer: they can't be reused by other entry points (WebSocket, CLI, tests) and they couple the UI to the rules, making both fragile.
 </details>
+
+---
+> [!info] Next
+> [[Clean Architecture]] · Back to [[Software Architecture Roadmap]]

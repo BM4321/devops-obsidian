@@ -66,3 +66,7 @@ Merge creates a merge commit joining two histories, preserving the timeline. Reb
 ---
 > [!info] Review
 > Practice in [[LAB — Set Up the Toolchain]].
+
+---
+> [!info] Next
+> [[Linux Basics]] · Back to [[Software Architecture Roadmap]]

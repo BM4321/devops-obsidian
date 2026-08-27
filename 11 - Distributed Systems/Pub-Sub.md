@@ -154,3 +154,7 @@ Use **Kafka** as the durable backbone: each subscriber (search, notification, an
 ## Further Reading
 - Kafka design docs (topic/partition/consumer-group model).
 - Redis Pub/Sub vs Kafka — practical comparisons.
+
+---
+> [!info] Next
+> [[Event-Driven Architecture]] · Back to [[Software Architecture Roadmap]]

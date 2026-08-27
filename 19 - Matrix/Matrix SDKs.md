@@ -13,7 +13,7 @@ related:
   - "[[Matrix Sync]]"
   - "[[Matrix E2EE]]"
   - "[[Matrix]]"
-  - "[[Project 8 — Matrix-Based Chat Client]]"
+  - "[[Project 9 — Matrix-Based Chat Client]]"
 tags:
   - concept
   - matrix
@@ -166,7 +166,7 @@ flowchart TB
 - [[Matrix Sync]]
 - [[Matrix E2EE]]
 - [[Matrix]]
-- [[Project 8 — Matrix-Based Chat Client]]
+- [[Project 9 — Matrix-Based Chat Client]]
 
 ## Case Study
 **Element** is built on `matrix-js-sdk` (web) and `matrix-ios-sdk`/`matrix-android-sdk` (mobile). The SDKs handle the `/sync` loop, E2EE, and room modeling, letting Element focus on UX. This is the strongest proof that SDKs are production-grade: the flagship Matrix client is built on them.
@@ -193,3 +193,7 @@ A **client SDK** runs in your app and talks to a homeserver over the **Client-Se
 ## Senior Engineer Challenge
 > [!challenge] Senior Challenge
 > You're building a Matrix chat client in Flutter using `matrix-dart-sdk`. Design the app architecture: how do you structure the state management around the SDK's sync stream, how do you handle offline-first (persisting the SDK store), how do you present E2EE verification to users, and how do you handle a large initial sync without blocking the UI? Consider the tradeoff between using the SDK's built-in store vs your own. Think before reading further.
+
+---
+> [!info] Next
+> [[Capstone Project]] · Back to [[Software Architecture Roadmap]]

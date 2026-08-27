@@ -151,3 +151,7 @@ Timestamps fail under clock skew ([[Ordering]]). Design: (1) assign each message
 ## Further Reading
 - Lamport's "Time, Clocks, and the Ordering of Events".
 - Kleppmann, *DDIA* chapter 5 (ordering) and chapter 9.
+
+---
+> [!info] Next
+> [[Backpressure]] · Back to [[Software Architecture Roadmap]]

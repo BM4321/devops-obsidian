@@ -154,3 +154,7 @@ This is a **read-your-writes consistency** problem. If the sent-message read pat
 ## Further Reading
 - Redis docs and *Redis in Action* — cache-aside and invalidation patterns.
 - *Designing Data-Intensive Applications* — caching and read-your-writes semantics.
+
+---
+> [!info] Next
+> [[API Design]] · Back to [[Software Architecture Roadmap]]

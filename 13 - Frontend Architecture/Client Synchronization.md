@@ -196,3 +196,7 @@ A full replace could overwrite local optimistic edits that haven't synced yet. U
 
 > [!challenge] Senior Engineer Challenge
 > Two devices edit the same message offline in opposite directions: device A rewords the text, device B adds an attachment. On reconnect, both push and both pull collide. Design the reconciliation. Consider: (a) how you detect the conflict (version vectors vs. cursor + row hash), (b) which strategy — LWW, per-field merge, or CRDT — preserves the most user intent and why, (c) how the optimistic UI on each device transitions to the reconciled server truth without showing a wrong state, and (d) how you make the pull side idempotent so a replayed page of changes never corrupts the store. When must you escalate to asking the user, and how do you keep that from blocking the whole conversation?
+
+---
+> [!info] Next
+> [[Push Notifications]] · Back to [[Software Architecture Roadmap]]

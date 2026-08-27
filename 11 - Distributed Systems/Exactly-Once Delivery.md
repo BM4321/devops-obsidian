@@ -50,3 +50,7 @@ The honest rule: you can make the *consumer* effect exactly-once; you cannot mak
 <summary>Why is exact-once-on-the-wire impossible but effectively-once achievable?</summary>
 A sender can't tell a lost message from a lost acknowledgment, so it must retry → duplicates possible. But if the consumer is idempotent, the *observable* effect of a duplicate is identical to once, giving exactly-once semantics.
 </details>
+
+---
+> [!info] Next
+> [[Retries and Timeouts]] · Back to [[Software Architecture Roadmap]]

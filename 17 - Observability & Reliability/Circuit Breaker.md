@@ -218,3 +218,7 @@ A senior answer balances sensitivity and protection:
 4. **Config the states**: threshold tuned to a window, a cooldown (e.g. 10s) to let the dependency breathe, HALF_OPEN with a single trial, and a fallback (degraded moderation) when OPEN.
 5. **Alert + metrics** — trip the breaker triggers an alert; track open/closed transitions so you see blip vs outage over time. The senior point: **the breaker's job is to convert a slow/failing dependency into a fast, contained, degraded response — so tune failure detection to real outages, bound timeouts, put retries *inside* and never past the breaker, and make open/closed an observable, alerted state.**
 </details>
+
+---
+> [!info] Next
+> [[Failure Modes]] · Back to [[Software Architecture Roadmap]]

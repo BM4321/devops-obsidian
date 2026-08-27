@@ -209,3 +209,7 @@ Hashing client-side makes the hash the effective credential — an attacker can 
 > <details><summary>Reference approach</summary>
 > **Lazy/rolling upgrade on login.** Keep both columns (`legacy_hash`, `argon2_hash`). At login: (1) if the user has an Argon2 hash, verify it normally. (2) If only the legacy hash exists, verify against SHA-256, and on **successful verification** immediately re-hash the *plaintext the user just supplied* with Argon2id and store it, clearing the legacy hash — the user never notices, and you never stored plaintext (the plaintext existed only in memory during the request). For users who never log in again, they remain on the legacy hash — that's acceptable residual risk; you can also run an **active migration** only if you have a way to obtain passwords (you don't, so you don't). Choose Argon2id with ~64MiB memory, t=3, p=4 (~100-300ms). Add monitoring: track the fraction of logins still hitting legacy hashes to measure migration completion. Never store plaintext in a migration table.
 > </details>
+
+---
+> [!info] Next
+> [[Secrets Management]] · Back to [[Software Architecture Roadmap]]

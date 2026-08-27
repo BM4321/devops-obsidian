@@ -156,3 +156,7 @@ The unbounded queue IS the bug. Fix: (1) make the queue **bounded** and the prod
 ## Further Reading
 - Reactive Streams specification / RxJava backpressure.
 - Kleppmann, *DDIA* chapter 11 (flow control).
+
+---
+> [!info] Next
+> [[Conflict Resolution]] · Back to [[Software Architecture Roadmap]]

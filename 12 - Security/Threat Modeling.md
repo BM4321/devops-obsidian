@@ -194,3 +194,7 @@ Spoofing (forged session), Tampering (message altered in transit), Repudiation (
 > <details><summary>Reference approach</summary>
 > The feature introduces a new trust boundary: *external URL → your server-side fetch*. STRIDE findings: (1) **Information disclosure / SSRF** — the user-provided URL is fetched by your server, so it could reach internal metadata endpoints (169.254.169.254 cloud metadata) or internal services. Highest risk. Mitigate with strict allowlist of URL schemes/hosts, blocking private/internal IP ranges and redirects (see [[SSRF]]). (2) **Spoofing/phishing** — attacker embeds a URL that looks like your domain to trick users; use a neutral preview, never render raw HTML, and CSP. (3) **Denial of service** — attacker makes your server fetch a huge or slow URL; timeout, size limits, and rate limiting. The SSRF is the most dangerous because it can read your cloud metadata / internal network.
 > </details>
+
+---
+> [!info] Next
+> [[OAuth 2.0]] · Back to [[Software Architecture Roadmap]]

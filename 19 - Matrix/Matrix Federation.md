@@ -188,3 +188,7 @@ The room must keep working even if some participating servers are offline or par
 ## Senior Engineer Challenge
 > [!challenge] Senior Challenge
 > Two homeservers are partitioned for a long time. During the partition, both sides make conflicting changes: one side changes the room's power levels and kicks a user; the other side changes the topic and invites a new user. When the partition heals, state resolution must merge these. Design the resolution: how do you order the conflicting state events deterministically, how do you handle the fact that the kicked user's messages during the partition may now be invalid, and how do you guarantee both servers compute the *identical* merged state? What are the security implications of a malicious server sending forged events? Think before reading further.
+
+---
+> [!info] Next
+> [[Matrix Rooms and Events]] · Back to [[Software Architecture Roadmap]]

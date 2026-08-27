@@ -55,3 +55,7 @@ Packing a suitcase: you decide how to fold the clothes (data) so they fit the su
 <summary>Why is a binary format like Protobuf faster but harder to debug?</summary>
 It's compact and skipable by the parser (fast), but the bytes aren't readable — you can't eyeball them, need tooling to inspect, and need the .proto schema to decode.
 </details>
+
+---
+> [!info] Next
+> [[REST]] · Back to [[Software Architecture Roadmap]]

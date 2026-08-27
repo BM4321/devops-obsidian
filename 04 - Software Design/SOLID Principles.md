@@ -69,3 +69,7 @@ From the start, but pragmatically — don't add interfaces for a single concrete
 <summary>Which SOLID principle does a class that both saves to a DB and sends emails violate?</summary>
 Single Responsibility — it has two reasons to change (schema change, email change). Split into two collaborators.
 </details>
+
+---
+> [!info] Next
+> [[Coupling and Cohesion]] · Back to [[Software Architecture Roadmap]]

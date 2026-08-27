@@ -185,3 +185,7 @@ A senior matrix for the message-delivery path:
    - *Mitigation*: detect, then retry/requeue the gap; alert on the gap; keep an audit trail.
 The senior point: **classify each failure and build a matched detection (per-partition, load-shaped, diversity-audit, reconciliation) and containment (breaker/bulkhead, diversity, requeue) — and update the matrix after every postmortem so the system's defenses improve with each incident.**
 </details>
+
+---
+> [!info] Next
+> [[System Design Approach]] · Back to [[Software Architecture Roadmap]]

@@ -199,3 +199,7 @@ State records what Terraform owns. Storing it remotely (e.g. S3) means the team 
 <summary>Reference approach</summary>
 First, **reconstruct the config** from your git history (the HCL should be versioned even if state wasn't). Then **import** each existing resource into state (`terraform import`) so Terraform knows it owns them and won't try to recreate or destroy them. Run `terraform plan` and carefully review — it should show no destructive changes once everything is imported; adopt-or-revert any diffs deliberately. **Validate in staging** first if possible. Then **fix the process**: move state to a **remote backend with locking** (e.g. S3 + DynamoDB), store the backend config in code, and add a CI pipeline that runs `plan` on PRs and `apply` on merge so state is never local again. The senior answer: import to reclaim ownership, verify with a clean plan, and move to remote state with locking to prevent recurrence.
 </details>
+
+---
+> [!info] Next
+> [[Testing Strategy]] · Back to [[Software Architecture Roadmap]]

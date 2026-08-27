@@ -79,3 +79,7 @@ Hash tables scatter entries across buckets by hash value, not by sort order; to 
 ---
 > [!info] Review
 > Pair with [[Algorithms]].
+
+---
+> [!info] Next
+> [[Algorithms]] · Back to [[Software Architecture Roadmap]]

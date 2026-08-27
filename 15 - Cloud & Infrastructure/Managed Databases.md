@@ -169,3 +169,7 @@ A backup you never restore is a hope, not a plan. Managed services automate taki
 <summary>Reference approach</summary>
 First, **measure** — is the problem connections, CPU, storage, or I/O? Connection limits are usually solved with **connection pooling** (PgBouncer) at low cost, not a bigger instance. If reads dominate, a **read replica** offloads them and adds HA. Only if the primary is genuinely write/CPU-bound do you **scale up** the managed instance. **Self-hosting** is the last resort: it saves money at scale but reintroduces backups, patching, HA, and failover — real engineering cost and risk. The senior answer is to fix the actual bottleneck (pooling/replica) before paying for more, and to keep the managed service unless the premium is clearly unjustified by your scale and you have the ops capacity to self-host reliably.
 </details>
+
+---
+> [!info] Next
+> [[Object Storage]] · Back to [[Software Architecture Roadmap]]

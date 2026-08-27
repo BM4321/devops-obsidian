@@ -185,3 +185,7 @@ They detect dead/unhealthy backends so the LB stops routing to them (or only rou
 <summary>3. Why do stateless backends make sticky sessions unnecessary?</summary>
 If each backend holds no session state (state lives in a shared store like Redis), any request can go to any backend, so you don't need to bind a client to one server — improving failover and resilience.
 </details>
+
+---
+> [!info] Next
+> [[CDN]] · Back to [[Software Architecture Roadmap]]

@@ -231,3 +231,7 @@ A mocked HTTP layer tests the test framework, not your routing, middleware, auth
 > <details><summary>Reference approach</summary>
 > Write `test_post_idempotent_returns_same_id`: two POSTs, same key, assert identical `.id`; add a DB assertion that only one row exists. `test_bad_sort_by_returns_400`: assert 400 (not 500). `test_anon_cannot_read_private`: 401/403. Idempotency mechanism: store a map `idempotency_key -> message_id` (unique key in DB) and, on conflict, **return the stored result rather than create**; guard against concurrent duplicate requests with a unique constraint on `idempotency_key` and a transaction (or insert-on-conflict), so two racing POSTs can't both create. These are contract-level guarantees: unit tests mock the store (can't see the HTTP auth/status/400), integration tests prove the DB unique constraint exists, but only the API test proves the *client-visible* 201/200-replay + 400 + 401 contract over the wire.
 </details>
+
+---
+> [!info] Next
+> [[End-to-End Testing]] · Back to [[Software Architecture Roadmap]]

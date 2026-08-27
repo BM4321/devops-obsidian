@@ -184,3 +184,7 @@ A senior answer:
 3. **Liveness stays superficial** — only process-alive, never dependencies — so the transient warm-up or a DB blip never triggers a restart cascade.
 4. **Distinguish "warming" from "broken"** — a truly stuck instance (hung during init) should fail a *liveness*-style deeper check after the warmup deadline; Kubernetes LivenessProbe with `failureThreshold` and a **startupProbe** (a grace period for slow starts, before liveness kicks in) is the canonical solution. The senior point: **readiness gates traffic, liveness gates restart, and a startup probe separates "still warming" from "hung."**
 </details>
+
+---
+> [!info] Next
+> [[SLO SLA SLI]] · Back to [[Software Architecture Roadmap]]

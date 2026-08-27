@@ -65,3 +65,7 @@ The set hashes the key to a bucket directly; the array must compare every elemen
 ---
 > [!info] Review
 > Practice with sorting + search implementations in your language.
+
+---
+> [!info] Next
+> [[Git]] · Back to [[Software Architecture Roadmap]]

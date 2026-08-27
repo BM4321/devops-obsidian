@@ -220,3 +220,7 @@ Because compatibility is about **semantics, not syntax**. If a client read `stat
 > [!challenge] Senior Challenge
 > Your chat API is at `v1` with 50,000 active monthly consumers including partners you don't control. The business now needs **end-to-end encryption (E2EE)** which fundamentally changes the message shape (`content` becomes an encrypted blob, `type` values change, a `device` field appears) — a textbook breaking change across nearly every endpoint.
 > Design the versioning rollout: how many versions live? What's the deprecation schedule for v1? How do you handle the fact that E2EE can't be "fallback" to plaintext for old clients that share a conversation with new ones? Is this really a `v2`, or does it need a **separate API** (since the security model is different)? Consider: header negotiation vs path, dual-write of both formats, migration of in-flight data, and how you test that both versions remain correct. Write your reasoning as an ADR.
+
+---
+> [!info] Next
+> [[Pagination]] · Back to [[Software Architecture Roadmap]]

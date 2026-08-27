@@ -67,3 +67,7 @@ Always as a lens; use it when deciding where to draw module boundaries and which
 <summary>Why is a single "god service" that handles auth, messaging, and billing both low-cohesion and high-coupling?</summary>
 Its parts serve different purposes (low cohesion) while every other module depends on it (high coupling) — so it's a rewrite magnet and a change-ripple hub at once.
 </details>
+
+---
+> [!info] Next
+> [[Separation of Concerns]] · Back to [[Software Architecture Roadmap]]

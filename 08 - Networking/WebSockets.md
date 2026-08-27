@@ -215,3 +215,7 @@ Idle connections are silently dropped by proxies and NATs. A heartbeat (ping →
 <summary>3. Why do reverse proxies/load balancers need special handling for WebSockets, and what else must you do at scale?</summary>
 They must forward the `Upgrade`/`Connection` headers and then tunnel the (stream without buffering a normal HTTP response. At scale you also need a WS-aware/L4 load balancer with connection stickiness and a shared bus (Redis pub/sub) so servers on different nodes can message each other's clients.
 </details>
+
+---
+> [!info] Next
+> [[Reverse Proxy]] · Back to [[Software Architecture Roadmap]]

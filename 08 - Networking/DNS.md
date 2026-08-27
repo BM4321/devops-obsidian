@@ -190,3 +190,7 @@ Because intermediate resolvers still hold the old answer in cache until its TTL 
 <summary>3. Name two reasons DNS is designed as a distributed, delegated tree rather than one central table.</summary>
 Scale (central table can't handle millions of changing names) and decentralization (each domain owner must control their own records).
 </details>
+
+---
+> [!info] Next
+> [[TCP]] · Back to [[Software Architecture Roadmap]]

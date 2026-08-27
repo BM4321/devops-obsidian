@@ -48,3 +48,7 @@ Most message queues, most real-time delivery (see [[Message Delivery]]), most ba
 <summary>How does at-least-once become "effectively exactly once"?</summary>
 Make the consumer idempotent: deduplicate by a stable key so applying a redelivered message has the same effect as applying it once. That achieves exactly-once semantics at the observable level.
 </details>
+
+---
+> [!info] Next
+> [[Exactly-Once Delivery]] · Back to [[Software Architecture Roadmap]]

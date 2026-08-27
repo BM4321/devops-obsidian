@@ -156,3 +156,7 @@ Store the message + emit `message.created` via a **transactional outbox** in the
 ## Further Reading
 - Kleppmann, *DDIA* chapter 11 (event-based systems) and the outbox pattern.
 - Vaughn Vernon, *Implementing Domain-Driven Design* (event sourcing/CQRS).
+
+---
+> [!info] Next
+> [[Idempotency]] · Back to [[Software Architecture Roadmap]]

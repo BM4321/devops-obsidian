@@ -259,3 +259,7 @@ A raw/visible position lets clients **tamper** (skip ahead, fabricate positions)
 > [!challenge] Senior Challenge
 > The product wants **bidirectional scrolling**: users must be able to scroll *up* to load older messages *and* *down* to load newer ones, all while live messages stream in via [[WebSockets API]] and get inserted at the top.
 > Design the cursor scheme that supports both directions, and specify how the client merges live-arriving messages with paged results without duplicates. Consider: two cursors (before/after) vs a single anchor; how a newly inserted message interacts with a "down" cursor; when to refetch vs insert-locally; and how the composite index `(conversation_id, ts, id)` serves both directions. Write the contract and the reasoning.
+
+---
+> [!info] Next
+> [[Idempotency]] · Back to [[Software Architecture Roadmap]]

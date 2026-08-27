@@ -236,3 +236,7 @@ It's **idempotent** — deleting a nonexistent resource still yields "deleted" a
 > [!challenge] Senior Challenge
 > Design idempotency for a **message that can be both sent and *edited*** in the chat app. An edit (`PATCH /messages/{id}`) is not idempotent in the natural sense — what does "repeat edit" mean? 
 > Design an idempotency scheme that covers: (a) concurrent duplicate *sends* (two devices double-tap), (b) a client that edits then a flaky retry re-edits to the **same** text (must be dedup), and (c) an edit retry that arrives *after* a *newer* edit — how do you avoid clobbering? Consider using `client_msg_id` + an edit **sequence/version number**, where a stale retry carries a lower sequence and is ignored rather than applied. Write the contract (headers/body, which fields make the key, what's stored, the atomicity mechanism) and the edge cases you must handle.
+
+---
+> [!info] Next
+> [[Rate Limiting]] · Back to [[Software Architecture Roadmap]]

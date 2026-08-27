@@ -118,3 +118,7 @@ Route **by recipient domain / provider affinity** — all mail for `outlook.com`
 
 ## Further Reading
 [[Message Queues]] · [[Retries and Timeouts]] · [[Idempotency]] · [[Exactly-Once Delivery]]
+
+---
+> [!info] Next
+> [[System Design Practice Index]] · Back to [[Software Architecture Roadmap]]

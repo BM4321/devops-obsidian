@@ -173,3 +173,7 @@ Keep AP for availability, but (1) give every message a globally unique ID and de
 ## Further Reading
 - Brewer's original CAP paper and his 2012 clarification (C is linearizability).
 - Kleppmann's *DDIA*, chapter 9 — CAP and consistency.
+
+---
+> [!info] Next
+> [[Consistency Models]] · Back to [[Software Architecture Roadmap]]

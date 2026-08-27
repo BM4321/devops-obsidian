@@ -155,3 +155,7 @@ Because a retry may be sent *after* the first attempt actually succeeded but its
 ## Further Reading
 - AWS Architecture Blog — "Exponential Backoff and Jitter".
 - Netfix Hystrix / Resilience4j circuit-breaker docs.
+
+---
+> [!info] Next
+> [[Ordering]] · Back to [[Software Architecture Roadmap]]

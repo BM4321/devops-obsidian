@@ -197,3 +197,7 @@ The **initial sync** (no `since`) returns the full state of all the client's roo
 ## Senior Engineer Challenge
 > [!challenge] Senior Challenge
 > A client has 500 rooms and was offline for 3 days. On reconnect, a single `/sync` with the old token returns a massive response that could freeze the UI and exhaust memory. Design the catch-up strategy: how do you prioritize rooms, how do you avoid blocking the UI, how do you handle the large response (streaming? lazy loading?), and how do you reconcile the local cache with server state? Consider memory, bandwidth, and user experience. Think before reading further.
+
+---
+> [!info] Next
+> [[Matrix Identities and Devices]] · Back to [[Software Architecture Roadmap]]

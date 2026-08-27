@@ -216,3 +216,7 @@ A senior answer recognizes logging is a *budget* where you spend on value:
 7. **Compress & archive** — cold tier uses object storage; querying cold is rare.
 8. **Alert only on sustained rates**, not single lines. The senior move: define the **value per byte** — you keep only logs that answer a question, and you make metrics and traces absorb what they're cheap at.
 </details>
+
+---
+> [!info] Next
+> [[Metrics]] · Back to [[Software Architecture Roadmap]]

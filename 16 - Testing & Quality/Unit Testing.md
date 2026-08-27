@@ -225,3 +225,7 @@ Stub: canned response, call ignored. Mock: records and asserts call behavior. Fa
 > <details><summary>Reference approach</summary>
 > Refactor to inject every boundary: `pipeline.send(user_id, msg, deps={db, limiter, signer, publisher, clock, max_len})`. All deps become constructor/param-injected interfaces. Then unit-test outcomes: assert that an over-length message raises *and* that `publisher` was never invoked (outcome of ordering); assert success path calls publisher exactly once *and* stores the row (assert on the fake's record, an outcome of the dependency's state, not an internal call shape); assert the signer is given exactly the bytes persisted. Behaviors that can't be unit-tested: real DB ordering/constraints (needs integration), real signing format (needs the signer's own contract test), real WS delivery (E2E). Keep the mock surface tiny; assert the *final states* of fakes, not internal argument shapes, so refactors don't churn tests.
 </details>
+
+---
+> [!info] Next
+> [[Integration Testing]] · Back to [[Software Architecture Roadmap]]

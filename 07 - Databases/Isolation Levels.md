@@ -136,3 +136,7 @@ The naive "read count, add N, write count" in Read Committed is a classic lost u
 
 ## Further Reading
 - PostgreSQL docs — *Transaction Isolation* chapter, the authoritative anomaly table.
+
+---
+> [!info] Next
+> [[Concurrency Control]] · Back to [[Software Architecture Roadmap]]

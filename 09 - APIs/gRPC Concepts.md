@@ -220,3 +220,7 @@ HTTP/2 gives **multiplexing** (many concurrent RPCs over one connection, no head
 > [!challenge] Senior Challenge
 > A team proposes replacing your entire public chat REST + WebSocket API with **gRPC using gRPC-Web** to get "one transport, streaming everywhere."
 > Evaluate this decisively: which parts of the chat API genuinely benefit from gRPC streaming and typing, and which are better off as REST/WebSockets for public consumers? Identify the browser-NAT, proto-toolchain, load-balancer (HTTP/2 end-to-end vs gRPC-Web translation), and gateway considerations. Design a **hybrid**: the public boundary (REST for CRUD/history, WebSocket for live push), the internal services (gRPC streaming + unary), and where gRPC-Web might bridge the two. Justify each boundary with performance, debuggability, security, and operational tradeoffs. Write the reasoning, not just the endpoints.
+
+---
+> [!info] Next
+> [[SOLID Principles]] · Back to [[Software Architecture Roadmap]]

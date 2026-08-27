@@ -1,5 +1,5 @@
 ---
-title: "Project 8 — Matrix-Based Chat Client"
+title: "Project 9 — Matrix-Based Chat Client"
 type: project
 stage: "16 - Matrix"
 status: not-started
@@ -13,7 +13,7 @@ tags:
   - project
 ---
 
-# PROJECT 8 — Matrix-Based Chat Client
+# PROJECT 9 — Matrix-Based Chat Client
 
 > [!abstract] Outcome
 > Build a chat client on top of the Matrix protocol instead of a custom backend. Proves you understand a real federated, event-sourced messaging system and the difference between building vs. integrating.

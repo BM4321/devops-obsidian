@@ -192,3 +192,7 @@ Backups alone were insufficient because they had high RTO (rebuild the environme
 - *Site Reliability Engineering* (Google) — disaster planning chapters.
 - AWS Well-Architected — *Reliability Pillar* (DR strategies).
 - NIST — *Contingency Planning Guide* (SP 800-34).
+
+---
+> [!info] Next
+> [[Cloud Fundamentals]] · Back to [[Software Architecture Roadmap]]

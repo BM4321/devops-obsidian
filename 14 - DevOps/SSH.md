@@ -54,3 +54,7 @@ Every remote server interaction, file transfer (`scp`/`rsync`), tunneling, and G
 <summary>Why is a private key more secure than a password for server auth?</summary>
 A keypair proves possession without transmitting a reusable secret: the private key never leaves the client, and guessing it is infeasible (large entropy) vs. brute-forcing a password.
 </details>
+
+---
+> [!info] Next
+> [[Nginx]] · Back to [[Software Architecture Roadmap]]

@@ -214,3 +214,7 @@ A short TTL detects offline faster (less stale "online") but causes more writes 
 
 > [!challenge] Senior Engineer Challenge
 > A user is online on 3 devices across 2 servers. Their phone's connection dies abruptly. Design the presence update so that (a) the user stays "online" because the laptop is still connected, (b) the phone's device disappears from the device list after the TTL, and (c) other users' clients get a live update without polling. Where does the aggregation happen, and how do you avoid a thundering herd of presence reads when 10k users come online at once?
+
+---
+> [!info] Next
+> [[Message Delivery]] · Back to [[Software Architecture Roadmap]]

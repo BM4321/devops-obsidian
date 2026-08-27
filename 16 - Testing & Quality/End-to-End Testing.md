@@ -220,3 +220,7 @@ When the behavior is logic (sort, math, validation), status/shape (unit/API test
 > <details><summary>Reference approach</summary>
 > Add E2E journeys: (1) "two tabs, out-of-order delivery" — open Alice in two tabs, send from both, assert final history is chronologically ordered (the real-time merge ordering bug); (2) "slow-network retry" — throttle the WS, send, assert exactly one message and a stable order. These are real-time orchestration failures only a real browser + WS can expose — unit/API don't run two concurrent real WS clients. Stability: `data-testid` selectors, DB reset + transaction-clean between journeys, `page.waitForFunction` on real WS delivery with a generous but bounded timeout, retry only transient socket asserts (never swallow the ordering assert). Diagnosis: emit OpenTelemetry spans (trace ID logged by the E2E harness) from the send → WS publish → client render path; on failure, export the trace so you can see whether it died in the API, the WS broker, or the client render — turning "journey failed" into a component-level trace.
 </details>
+
+---
+> [!info] Next
+> [[Contract Testing]] · Back to [[Software Architecture Roadmap]]

@@ -265,3 +265,7 @@ No — that's **authentication** vs **authorization**. No valid identity → `40
 > [!challenge] Senior Challenge
 > The chat app will expose a **public partner API** (third parties push and pull messages) in addition to the authenticated mobile app. You must decide between API keys, OAuth2 client-credentials, and per-partner scopes — and handle the fact that a partner may leak or lose its credential.
 > Design: (a) the authentication scheme for partners vs users, (b) the **scoping** model so a partner can only read/write its own conversations (least privilege, no cross-tenant data), (c) a **revocation + rotation** story, and (d) how you detect and respond to an abused credential. Cross-link to [[OAuth 2.0]] and [[Secrets Management]]. Write the reasoning, not just the endpoints.
+
+---
+> [!info] Next
+> [[WebSockets API]] · Back to [[Software Architecture Roadmap]]

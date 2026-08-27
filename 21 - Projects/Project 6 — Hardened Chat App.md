@@ -53,4 +53,4 @@ Run the [[Security Review Checklist]] against the hardened app and pass it. Demo
 
 ---
 > [!info] Related
-> [[Project 6 — Production Deployment]] · [[Project Index]]
+> [[Project 7 — Production Deployment]] · [[Project Index]]

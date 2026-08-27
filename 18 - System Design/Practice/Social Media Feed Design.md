@@ -118,3 +118,7 @@ The flat id list can't express ranking or exclusions cheaply. Move to a model wh
 
 ## Further Reading
 [[Caching]] · [[Pub-Sub]] · [[Consistency Models]] · [[When Complexity Is Justified]] · [[Capacity Estimation]]
+
+---
+> [!info] Next
+> [[System Design Practice Index]] · Back to [[Software Architecture Roadmap]]

@@ -57,24 +57,24 @@ tags:
 
 ## 🧭 Roadmap (Stages 1–16)
 
-| Stage | Title | Status | Key Deliverable |
-|-------|-------|--------|-----------------|
-| 1 | [[Foundations]] | ▢ | CRUD app |
-| 2 | [[Web & Network Fundamentals]] | ▢ | Static site + DNS |
-| 3 | [[Backend Engineering]] | ▢ | Auth API |
-| 4 | [[Databases]] | ▢ | Schema design |
-| 5 | [[API Design]] | ▢ | Production-style API |
-| 6 | [[Software Design]] | ▢ | Clean architecture |
-| 7 | [[Frontend Architecture]] | ▢ | Flutter client |
-| 8 | [[Distributed Systems Fundamentals]] | ▢ | Queue + Redis |
-| 9 | [[Real-Time Systems]] | ▢ | Real-time chat |
-| 10 | [[Security]] | ▢ | Hardened system |
-| 11 | [[DevOps]] | ▢ | Deployed + CI/CD |
-| 12 | [[Cloud & Infrastructure]] | ▢ | Scaled deployment |
-| 13 | [[Testing & Quality]] | ▢ | Test strategy |
-| 14 | [[Observability & Reliability]] | ▢ | Monitored system |
-| 15 | [[System Design]] | ▢ | Design fluency |
-| 16 | [[Matrix]] | ▢ | Matrix client |
+| Stage | Title                                | Status | Key Deliverable      |
+| ----- | ------------------------------------ | ------ | -------------------- |
+| 1     | [[Foundations]]                      | ▢      | CRUD app             |
+| 2     | [[Web & Network Fundamentals]]       | ▢      | Static site + DNS    |
+| 3     | [[Backend Engineering]]              | ▢      | Auth API             |
+| 4     | [[Databases]]                        | ▢      | Schema design        |
+| 5     | [[API Design]]                       | ▢      | Production-style API |
+| 6     | [[Software Design]]                  | ▢      | Clean architecture   |
+| 7     | [[Frontend Architecture]]            | ▢      | Flutter client       |
+| 8     | [[Distributed Systems Fundamentals]] | ▢      | Queue + Redis        |
+| 9     | [[Real-Time Systems]]                | ▢      | Real-time chat       |
+| 10    | [[Security]]                         | ▢      | Hardened system      |
+| 11    | [[DevOps]]                           | ▢      | Deployed + CI/CD     |
+| 12    | [[Cloud & Infrastructure]]           | ▢      | Scaled deployment    |
+| 13    | [[Testing & Quality]]                | ▢      | Test strategy        |
+| 14    | [[Observability & Reliability]]      | ▢      | Monitored system     |
+| 15    | [[System Design]]                    | ▢      | Design fluency       |
+| 16    | [[Matrix]]                           | ▢      | Matrix client        |
 
 ---
 

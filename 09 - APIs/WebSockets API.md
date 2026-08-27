@@ -268,3 +268,7 @@ Not necessarily. For infrequent, one-way push, a **webhook** (server calls the c
 > [!challenge] Senior Challenge
 > You're scaling the chat WebSocket service from one node to many. Design the connection management and **fan-out** so that a message sent in room X reaches every connected client for room X regardless of which node holds each connection. 
 > Consider: (1) do you route by room (stickiness) or fan out via a shared pub/sub (Redis)? (2) How does reconnection + resume stay correct when a client's node dies and reconnects elsewhere — where's the resume state stored? (3) How do you handle a burst of 10k clients connecting at once (connection storms)? (4) What happens when Redis (the fan-out) is temporarily down — do you buffer, drop, or fail? Cross-link to [[Scaling WebSocket Servers]], [[Redis]], and [[Real-Time Systems]]. Write the design and the failure modes you must engineer around.
+
+---
+> [!info] Next
+> [[Event-Driven APIs]] · Back to [[Software Architecture Roadmap]]

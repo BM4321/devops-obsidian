@@ -200,3 +200,7 @@ The client sent `If-None-Match` (ETag) or `If-Modified-Since`; the server determ
 <summary>3. How does HTTP/2 improve on HTTP/1.1?</summary>
 Binary framing, single-connection multiplexing of many streams, header compression, and it rides over TLS (ALPN). Reduces the connection count and overlapping latency of HTTP/1.1.
 </details>
+
+---
+> [!info] Next
+> [[HTTPS]] · Back to [[Software Architecture Roadmap]]

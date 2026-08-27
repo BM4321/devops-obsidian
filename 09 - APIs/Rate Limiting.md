@@ -279,3 +279,7 @@ This is an explicit availability vs strictness decision. **Fail open** (allow re
 > [!challenge] Senior Challenge
 > The chat app must rate-limit **two dimensions simultaneously**: per-user message sends (60/min) *and* per-conversation global rate (to stop a single conversation being spammed by many users). Both share the Redis store. 
 > Design the key space, the algorithm, and the failure behavior. Consider: multi-dimension limits interact (a per-user limiter and a per-conversation limiter both must pass); which dimension you apply first; what happens to `Retry-After` when *two* limits return different backoffs; whether you can cache/optimize the Redis round-trips (e.g. Lua atomic eval over both keys); and how you test burst + boundary behavior. Write the design with Lua scripts and the edge cases.
+
+---
+> [!info] Next
+> [[API Security]] · Back to [[Software Architecture Roadmap]]

@@ -139,3 +139,7 @@ Never `ADD COLUMN account_id bigint NOT NULL` on a populated table — it locks 
 ## Further Reading
 - Alembic / Flyway docs — the two main tooling families.
 - *Expand and Contract* pattern (brandur's posts) — the definitive no-downtime approach.
+
+---
+> [!info] Next
+> [[NoSQL]] · Back to [[Software Architecture Roadmap]]

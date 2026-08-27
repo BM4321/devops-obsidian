@@ -51,3 +51,7 @@ Almost always at some level; the question is how many layers earn their place.
 <summary>Where should the rule "only conversation members may send messages" live, and why?</summary>
 In the domain layer, because it's a business rule that shouldn't change with the UI or the database. That way any interface (REST, WebSocket, CLI) enforces it automatically.
 </details>
+
+---
+> [!info] Next
+> [[Domain-Driven Design]] · Back to [[Software Architecture Roadmap]]

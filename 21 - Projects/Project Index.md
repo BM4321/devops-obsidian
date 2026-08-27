@@ -21,9 +21,10 @@ tags:
 | [[Project 3 — Production-Style Backend API\|3]] | Production-Style Backend API | Backend + DB + API | Mid | Well-designed API + schema |
 | [[Project 4 — Real-Time Application\|4]] | Real-Time Application | Real-Time | High | WebSockets + presence |
 | [[Project 5 — Chat Application\|5]] | Chat Application | Real-Time + Frontend | High | Full chat on one server |
-| [[Project 6 — Production Deployment\|6]] | Production Deployment | DevOps + Cloud | Mid-High | Deploy, CI/CD, monitor |
-| [[Project 7 — Distributed Chat System\|7]] | Distributed Chat System | Distributed Systems | Very High | Scale chat across servers |
-| [[Project 8 — Matrix-Based Chat Client\|8]] | Matrix-Based Chat Client | Matrix | Advanced | Build on Matrix |
+| [[Project 6 — Hardened Chat App\|6]] | Hardened Chat App | Security | Mid-High | Harden + E2EE |
+| [[Project 7 — Production Deployment\|7]] | Production Deployment | DevOps + Cloud | Mid-High | Deploy, CI/CD, monitor |
+| [[Project 8 — Distributed Chat System\|8]] | Distributed Chat System | Distributed Systems | Very High | Scale chat across servers |
+| [[Project 9 — Matrix-Based Chat Client\|9]] | Matrix-Based Chat Client | Matrix | Advanced | Build on Matrix |
 
 ## Capstone
 The final, all-encompassing project: [[Capstone Project]].

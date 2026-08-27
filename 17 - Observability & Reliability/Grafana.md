@@ -47,3 +47,7 @@ Visualizing metrics, incident triage, sharing operational health. The standard c
 <summary>Why does Grafana pair with a query engine like Prometheus rather than store its own data?</summary>
 Separation of concerns: the time-series DB (Prometheus) owns storage and querying, while Grafana owns presentation and alerting. This lets you swap visualization or data sources independently.
 </details>
+
+---
+> [!info] Next
+> [[Metrics]] · Back to [[Software Architecture Roadmap]]

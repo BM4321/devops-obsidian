@@ -185,3 +185,7 @@ An **identity server** maps Matrix IDs to other identifiers (email, phone) for d
 ## Senior Engineer Challenge
 > [!challenge] Senior Challenge
 > A user has 4 devices, all cross-signed. Their laptop is stolen. Design the recovery and security response: how do you revoke the stolen device so other users stop encrypting to it, how do you ensure the thief can't read past messages, and how do you handle the case where the user also lost their recovery key (master key backup)? What is the tradeoff between security (revoking everything) and usability (keeping access)? Think before reading further.
+
+---
+> [!info] Next
+> [[Matrix E2EE]] · Back to [[Software Architecture Roadmap]]

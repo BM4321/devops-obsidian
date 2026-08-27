@@ -195,3 +195,7 @@ Attackers control their own requests and bypass the browser's client-side valida
 > <details><summary>Reference approach</summary>
 > Choose (d) store **structured data / a restricted markup** and render via a **strict allowlist**, with CSP as a backstop. Do NOT let users author raw HTML that's then sanitized (sanitizers are fragile and can be bypassed — the MySpace lesson). Design: messages store structured content (e.g., Markdown or a JSON AST) with an explicit allowlist of elements (bold, italic, links, images) and *no* inline handlers, event attributes, `javascript:` URLs, or `target=_blank` without `rel=noopener`. Render client-side with a library that maps only allowed nodes to DOM elements (`createElement`/`textContent`), never `innerHTML` with user strings. Validate/normalize server-side too. CSP: `default-src 'self'; script-src 'self'; img-src 'self' https:; object-src 'none'` — no `unsafe-inline`, so even if an attacker's script reaches the page, the browser refuses to execute it. Combined: allowlist rendering (data, not code) + CSP (no inline script execution) = defense in depth against XSS in rich text.
 > </details>
+
+---
+> [!info] Next
+> [[CSRF]] · Back to [[Software Architecture Roadmap]]

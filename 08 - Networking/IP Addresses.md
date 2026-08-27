@@ -193,3 +193,7 @@ No. `/24` means 24 fixed bits; the third octet differs (0 vs 1), so they're diff
 <summary>3. Why can't a private IP like `192.168.1.10` be routed on the public internet?</summary>
 Because it's in RFC 1918 space, reserved for private use and not globally routable; public routers drop it. It must be NAT'd to a public address.
 </details>
+
+---
+> [!info] Next
+> [[DNS]] · Back to [[Software Architecture Roadmap]]

@@ -118,3 +118,7 @@ Validation checks structure/type/bounds at the boundary (e.g., "message must be 
 
 > [!challenge]
 > Senior Engineer Challenge: Your chat API accepts a "link preview" URL. Enumerate every way a malicious client could abuse this input (SSRF, oversized response, slowloris, redirect chains) and design a validation + mitigation strategy for each. Where does validation stop and where must you add network-level controls?
+
+---
+> [!info] Next
+> [[Authentication]] · Back to [[Software Architecture Roadmap]]

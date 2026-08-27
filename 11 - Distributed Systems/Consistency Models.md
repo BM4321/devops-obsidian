@@ -184,3 +184,7 @@ Per channel: (1) **read-your-writes** — route the author's reads to the replic
 ## Further Reading
 - Kleppmann, *DDIA* chapter 9 — consistency models in depth.
 - Herlihy & Wing — linearizability (the formal definition).
+
+---
+> [!info] Next
+> [[Replication]] · Back to [[Software Architecture Roadmap]]

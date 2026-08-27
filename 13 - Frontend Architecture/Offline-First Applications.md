@@ -183,3 +183,7 @@ Later mutations often depend on earlier ones (an edit assumes its message was se
 
 > [!challenge] Senior Engineer Challenge
 > The offline-first chat client must survive a 3-day disconnection across two devices editing the same conversation, plus an app crash mid-sync. Design the full offline pipeline. Consider: (a) the outbox schema — fields for ordering, idempotency, status, and how a crash mid-sync is recovered on restart, (b) how the sync engine knows when it's safe to stop draining (partial failures, retryable vs. permanent), (c) how optimistic UI state maps to confirmed state without flicker or double-render, and (d) how edits from two devices on the same message are reconciled per [[Conflict Resolution]] without losing either user's intent. What specifically guarantees that a replayed outbox entry cannot create a duplicate, even if the server acknowledged a request the app never received the response to?
+
+---
+> [!info] Next
+> [[Client Synchronization]] · Back to [[Software Architecture Roadmap]]

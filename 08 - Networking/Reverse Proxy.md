@@ -159,3 +159,7 @@ Because the app only sees the proxy's connection, not the real client. These hea
 <summary>3. What must a reverse proxy do specially for WebSockets, and why?</summary>
 It must forward the HTTP `Upgrade`/`Connection` headers and switch to a persistent tunnel rather than buffering a normal HTTP response. Otherwise the full-duplex stream breaks.
 </details>
+
+---
+> [!info] Next
+> [[Load Balancer]] · Back to [[Software Architecture Roadmap]]

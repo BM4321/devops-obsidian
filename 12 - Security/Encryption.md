@@ -227,3 +227,7 @@ If keys leak, encryption is worthless; if keys are lost, data is unrecoverable. 
 > <details><summary>Reference approach</summary>
 > Use a **double ratchet / session-based key exchange** per pair (like Signal/Matrix). For 1:1: each user has a long-lived identity key + signed prekeys; perform a DH key exchange to derive a shared symmetric session key that ratchets forward on every message. For groups: a **group session key** encrypted to each member's keys and shared via the server (server sees ciphertext but not the key); rekey when members join/leave. **New device**: publish a signed device key; existing sessions re-establish; optionally encrypt messages to all active device keys. **Recovery**: offer an encrypted **recovery/backup key** the user stores offline, used to decrypt a key backup the server stores (server never holds the plaintext recovery key). Trade-offs accepted: no server-side content search (search is limited to metadata or local client indexing), anti-abuse must operate on metadata/behavior not content, and metadata (sender, timestamp, participants, size) remains visible to the server — a real privacy leak to acknowledge and minimize.
 > </details>
+
+---
+> [!info] Next
+> [[OWASP Top Ten]] · Back to [[Software Architecture Roadmap]]

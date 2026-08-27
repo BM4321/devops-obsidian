@@ -185,3 +185,7 @@ PFS uses ephemeral (per-session) key exchange (ECDHE), so even if a server's lon
 <summary>3. How does TLS 1.3 improve over 1.2?</summary>
 It does the handshake in 1 RTT (or 0-RTT for repeat) by moving key-share into the ClientHello, it forces forward-secret key exchange, uses AEAD ciphers, and removes weak legacy options — both faster and more secure.
 </details>
+
+---
+> [!info] Next
+> [[HTTP]] · Back to [[Software Architecture Roadmap]]

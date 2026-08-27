@@ -188,3 +188,7 @@ Long-polling `/sync` is **incremental and resumable**: a client sends a `since` 
 ## Senior Engineer Challenge
 > [!challenge] Senior Challenge
 > A company wants to replace its internal Slack-like tool with Matrix. They have 5,000 users, need E2EE, and want to federate with partner organizations. Design the deployment: which homeserver (Synapse vs Dendrite vs Conduit), how you'd scale it, how you'd handle E2EE key backup and device management, and how you'd monitor federation health. What are the top three risks, and how do you mitigate each? Think about operational burden, key recovery, and cross-org trust before reading further.
+
+---
+> [!info] Next
+> [[Matrix Architecture]] · Back to [[Software Architecture Roadmap]]

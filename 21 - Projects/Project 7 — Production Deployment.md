@@ -1,5 +1,5 @@
 ---
-title: "Project 6 — Production Deployment"
+title: "Project 7 — Production Deployment"
 type: project
 stage: "11 - DevOps"
 status: not-started
@@ -12,7 +12,7 @@ tags:
   - project
 ---
 
-# PROJECT 6 — Production Deployment
+# PROJECT 7 — Production Deployment
 
 > [!abstract] Outcome
 > Take the Project 5 chat app and deploy it to a real VPS with Docker, Nginx, HTTPS, CI/CD, backups, and monitoring. Proves you understand the DevOps and Cloud stages.
@@ -78,4 +78,4 @@ Demonstrate a deploy that requires zero manual steps, HTTPS enforced, backups re
 
 ---
 > [!info] Next
-> [[Project 7 — Distributed Chat System]]
+> [[Project 8 — Distributed Chat System]]

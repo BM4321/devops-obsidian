@@ -201,3 +201,7 @@ BGP is the protocol autonomous systems use to exchange reachability routes. If a
 <summary>3. Name the layer each of these belongs to: HTTP, TCP, IP, Ethernet.</summary>
 HTTP → application; TCP → transport; IP → network; Ethernet → data link.
 </details>
+
+---
+> [!info] Next
+> [[IP Addresses]] · Back to [[Software Architecture Roadmap]]

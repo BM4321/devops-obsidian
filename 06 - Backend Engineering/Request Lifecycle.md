@@ -128,3 +128,7 @@ Because the event loop is a single thread. When a handler blocks on sync I/O, th
 
 > [!challenge]
 > Senior Engineer Challenge: Instrument a real endpoint and identify where the top 3 latency contributors are (network, DB, serialization, queueing). Then propose a change that removes the *largest* one from the request path — and justify why it's safe under concurrent load.
+
+---
+> [!info] Next
+> [[Routing and Middleware]] · Back to [[Software Architecture Roadmap]]

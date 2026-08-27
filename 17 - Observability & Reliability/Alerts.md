@@ -193,3 +193,7 @@ A senior, systematic answer:
 5. **Ticket the sustained-but-not-urgent** and **delete the noise**: archive the 200 static alerts, keep the few that drive real decisions, so the page queue is near-empty.
 6. **Guarantee the real outage still fires** — because your page rules key on *user-facing SLO burn* and *complete failure* (both of which are irreducible), a genuine outage always pages; you've removed only the churn. The senior point: **alert on decisions (SLO burn, 100% down), not on data; make every page count, and you'll see the real one the moment it appears.**
 </details>
+
+---
+> [!info] Next
+> [[Incident Management]] · Back to [[Software Architecture Roadmap]]

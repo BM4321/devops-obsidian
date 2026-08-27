@@ -104,3 +104,7 @@ Because the controller is only one entry point. Background jobs, internal servic
 
 > [!challenge]
 > Senior Engineer Challenge: Design an authorization model for a chat app with public channels, private conversations, direct messages, and admin moderation. Choose between RBAC/ABAC/ACL (or a mix), define the permission checks, and specify exactly which layer enforces each check. Then describe how you'd audit that no path bypasses authorization.
+
+---
+> [!info] Next
+> [[Error Handling]] · Back to [[Software Architecture Roadmap]]

@@ -213,3 +213,7 @@ You refuse to give a firm number until 3 inputs are answered: (1) DAU (40M regis
 
 - **Alex Xu, *System Design Interview* ch. 2 — Back-of-the-envelope estimation** — why: the canonical speed-run of these arithmetic habits.
 - **Kleppmann, *Designing Data-Intensive Applications*** — why: the ground truth on what a single node can actually do, which anchors your sanity checks.
+
+---
+> [!info] Next
+> [[When Complexity Is Justified]] · Back to [[Software Architecture Roadmap]]

@@ -117,3 +117,7 @@ Cursors and "who's viewing" are **ephemeral and disposable** — if you lose a c
 
 ## Further Reading
 [[Consistency Models]] · [[Ordering]] · [[Real-Time Systems]] · [[Multi-Device Synchronization]] · [[Capstone Project]]
+
+---
+> [!info] Next
+> [[System Design Practice Index]] · Back to [[Software Architecture Roadmap]]

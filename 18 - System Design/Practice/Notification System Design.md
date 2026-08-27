@@ -116,3 +116,7 @@ Centralize **per-provider rate limiting** (a token-bucket/leaky-bucket at the pr
 ## Further Reading
 
 - [[Message Queues]] · [[Pub-Sub]] · [[Idempotency]] · [[Exactly-Once Delivery]] · [[Retries and Timeouts]]
+
+---
+> [!info] Next
+> [[System Design Practice Index]] · Back to [[Software Architecture Roadmap]]

@@ -129,3 +129,7 @@ Because each service logs independently. Without a shared ID, you can't tell whi
 
 > [!challenge]
 > Senior Engineer Challenge: Design a logging strategy for a chat app that must (a) trace a single message send across API, queue, worker, and DB, (b) avoid logging PII, and (c) keep log volume and cost manageable at scale. Specify the fields, levels, correlation ID propagation, redaction rules, and centralization approach.
+
+---
+> [!info] Next
+> [[Configuration Management]] · Back to [[Software Architecture Roadmap]]

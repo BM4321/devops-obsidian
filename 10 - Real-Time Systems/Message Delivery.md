@@ -228,3 +228,7 @@ Commonly, the server assigns a per-room sequence number on persist, and clients 
 
 > [!challenge] Senior Engineer Challenge
 > You must guarantee that a chat message is delivered to a user who is offline on all devices, and that when they reconnect they receive it exactly once, in order, without missing any. Design the full path: where the message is stored, how the user's devices resync on reconnect, how you dedupe across devices, and how you handle the case where the user is online on one device but offline on another. Where does at-least-once + dedupe break down, and what would you need for true exactly-once?
+
+---
+> [!info] Next
+> [[Read Receipts]] · Back to [[Software Architecture Roadmap]]

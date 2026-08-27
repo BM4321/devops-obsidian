@@ -197,3 +197,7 @@ The tool is the easy part; the practices are the fix. Required changes: (1) smal
 - *The Phoenix Project* — the DevOps novel; the culture and flow.
 - *Accelerate* (Forsgren, Humble, Kim) — the research evidence for DevOps practices.
 - *Continuous Delivery* (Humble & Farley) — the engineering practices.
+
+---
+> [!info] Next
+> [[Docker]] · Back to [[Software Architecture Roadmap]]

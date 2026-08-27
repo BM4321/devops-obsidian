@@ -63,3 +63,7 @@ Without a reliable reproduction you can't verify any hypothesis or any fix. You'
 ---
 > [!info] Review
 > Practice in [[LAB — Set Up the Toolchain]].
+
+---
+> [!info] Next
+> [[Software Development Lifecycle]] · Back to [[Software Architecture Roadmap]]

@@ -141,3 +141,7 @@ Keep PostgreSQL as durable source of truth. Buffer high-throughput writes with a
 
 ## Further Reading
 -  *Designing Data-Intensive Applications* (Kleppmann) — the definitive treatment of storage engines, replication, and partition of databases.
+
+---
+> [!info] Next
+> [[Relational Databases]] · Back to [[Software Architecture Roadmap]]

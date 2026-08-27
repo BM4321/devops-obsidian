@@ -188,3 +188,7 @@ The ratchet derives a **fresh message key per message** from the previous key, f
 ## Senior Engineer Challenge
 > [!challenge] Senior Challenge
 > You're asked to design a new group-encryption protocol that improves on Megolm's forward secrecy. Megolm rotates a shared key, but within a rotation window a compromised key exposes all messages in that window. Design a scheme that gives per-message forward secrecy for groups without O(members) encryption per message. Consider a ratchet tree (like MLS) where each member holds a subset of keys. What are the tradeoffs in key-distribution cost, membership changes, and complexity? Think before reading further.
+
+---
+> [!info] Next
+> [[Synapse]] · Back to [[Software Architecture Roadmap]]

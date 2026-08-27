@@ -203,3 +203,7 @@ Replication copies the *same* data to another node — it protects against hardw
 
 - **Kleppmann, *DDIA* ch. 5 — Replication** — why: the honest mechanics of failover, lag, and the availability/durability trade.
 - **AWS Well-Architected Reliability pillar** — why: the operational, real-world practice of reliability in the cloud.
+
+---
+> [!info] Next
+> [[Matrix Architecture]] · Back to [[Software Architecture Roadmap]]

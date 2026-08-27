@@ -172,3 +172,7 @@ Lifecycle rules automatically transition objects between storage classes (hot â†
 <summary>Reference approach</summary>
 Move videos to **object storage**, not the DB. For large uploads, use **presigned URLs** so the client uploads directly to the bucket (bypassing your API and avoiding timeouts) and **multipart uploads** for reliability. Store only the object key + metadata in the database. For **private content**, keep the bucket private and issue short-lived **presigned GET URLs** so only authorized users can download. Serve public content through a **CDN** to cut latency and egress. Use **lifecycle rules** to move old videos to cheaper storage classes and expire them. The senior answer: object storage for the bytes, the DB for the metadata, presigned URLs for auth, a CDN for delivery, and lifecycle rules for cost.
 </details>
+
+---
+> [!info] Next
+> [[Autoscaling]] Â· Back to [[Software Architecture Roadmap]]

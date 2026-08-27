@@ -141,3 +141,7 @@ Normalized truth: an `unread_messages(user_id, room_id, last_read_id)` table. De
 
 ## Further Reading
 - *Database Design for Mere Mortals* — normalization chapter, the clearest practical explanation.
+
+---
+> [!info] Next
+> [[Indexes]] · Back to [[Software Architecture Roadmap]]

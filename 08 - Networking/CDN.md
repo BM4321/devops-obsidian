@@ -175,3 +175,7 @@ The `Cache-Control` (e.g. `max-age`) tells edges how long to hold it. Caching se
 <summary>3. How does your request know which edge server to use?</summary>
 Via anycast routing (the CDN advertises the same IP globally and BGP routes you to the nearest) or via DNS geo that returns the nearest edge IP. Then the edge serves cached content or fetches from origin.
 </details>
+
+---
+> [!info] Next
+> [[NAT]] · Back to [[Software Architecture Roadmap]]

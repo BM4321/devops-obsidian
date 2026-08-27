@@ -232,3 +232,7 @@ It lets any API instance validate any session regardless of which instance creat
 > <details><summary>Reference approach</summary>
 > Problems: (1) SameSite=Lax won't send the cookie cross-site for the mobile client / different subdomain; (2) native clients don't manage cookies; (3) in-memory store breaks with multiple instances. Design: keep **server-side sessions** but (a) move the store to a **shared Redis** so any instance validates any session and revocation is global; (b) for the web subdomains, either set the cookie domain to the shared parent domain with SameSite=None + Secure (accept the CSRF burden and handle it with tokens) or use a **token-style bearer session ID** returned in the auth response and stored securely on each client (mobile: keychain; web SPA: memory/secure storage, not localStorage). The mobile app sends `Authorization: Bearer <session_id>` against the same Redis session store. This keeps the single source of truth (server-side, revocable) while adapting the *carrier* (cookie vs bearer header) per client. Switch to [[JWT]] only if you need to be stateless and accept slower/revocation-free invalidation — for a chat app, server-side sessions in Redis are almost always the better fit.
 > </details>
+
+---
+> [!info] Next
+> [[JWT]] · Back to [[Software Architecture Roadmap]]

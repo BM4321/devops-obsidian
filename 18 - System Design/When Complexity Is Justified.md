@@ -159,3 +159,7 @@ Symptom: none measured. "Manage everything" and "scalability" are predictions, n
 
 - **John Ousterhout, *A Philosophy of Software Design*** — why: the enduring case that complexity is the primary enemy and must be paid for.
 - **Rich Hickey, "Simple Made Easy" (talk)** — why: separates the accidental *complexity* (justified, hard) from *complexity* (justified), sharpening the language of this decision.
+
+---
+> [!info] Next
+> [[High Availability Design]] · Back to [[Software Architecture Roadmap]]

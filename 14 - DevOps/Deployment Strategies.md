@@ -205,3 +205,7 @@ The main risk is shared mutable state: if the new version changes the database s
 - *Continuous Delivery* (Humble & Farley) — deployment patterns.
 - Martin Fowler — *BlueGreenDeployment* and *FeatureToggle*.
 - Kubernetes docs — *Deployment strategies* (rolling, recreate, blue/green, canary).
+
+---
+> [!info] Next
+> [[Backups]] · Back to [[Software Architecture Roadmap]]

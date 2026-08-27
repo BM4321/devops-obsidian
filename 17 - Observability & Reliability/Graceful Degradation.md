@@ -186,3 +186,7 @@ A senior answer designs around the essential core and honesty:
 4. **Restore discipline**: on healing, flush the queued writes (with idempotency), clear the "pending" markers, and return to full — with the circuit breaker gating the transition so you don't bounce.
 5. **Honesty + signal**: the app shows the degraded state (a "some messages pending" banner), and alerts page when degradation engages so the team fixes the DB. The senior point: the *core read path must degrade to a cached/replica mode, writes become explicit pending, and the circuit breaker + health checks automate entering and leaving the degraded mode.*
 </details>
+
+---
+> [!info] Next
+> [[Circuit Breaker]] · Back to [[Software Architecture Roadmap]]

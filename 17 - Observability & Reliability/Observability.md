@@ -210,3 +210,7 @@ It is a single ID assigned at a request's entrypoint and propagated through ever
 <summary>Reference approach</summary>
 Pick a scenario metrics *by definition* cannot answer: e.g. a single user's message that appears to be lost, or a 99th-percentile latency spike with steady averages. Dashboards show the average latency healthy and no red alert — but "average hides the 1%." Metrics can say "something is slow" but not *which user, which code path, which dependency*. With a **correlation ID**, you pull the trace for one affected message, see the DB span took 8s, and the correlated log shows a Redis pool-exhaustion exception. That is unknown question ("why this specific one?") answered only by observability, not by a predefined dashboard. The minimal instrumentation is: one trace ID propagated at the boundary, structured JSON logs carrying it, and a latency histogram + error counter. That combination explains in minutes what a dashboard of aggregates cannot.
 </details>
+
+---
+> [!info] Next
+> [[Logging]] · Back to [[Software Architecture Roadmap]]

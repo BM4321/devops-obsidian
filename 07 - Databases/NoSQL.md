@@ -138,3 +138,7 @@ Pushback: (1) Millions of users is not millions of writes to a single entity —
 ## Further Reading
 - *NoSQL Distilled* (Sadalage & Fowler) — the classic, clears up when each NoSQL type fits.
 - *Designing Data-Intensive Applications* — the definitive comparison of storage models and their tradeoffs.
+
+---
+> [!info] Next
+> [[Redis]] · Back to [[Software Architecture Roadmap]]

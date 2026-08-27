@@ -219,3 +219,7 @@ Your own code may be secure, but a dependency with a public CVE is a known, expl
 > <details><summary>Reference approach</summary>
 > CI: add a `security` job — `pip-audit`/`npm audit` (fail on CVE), `gitleaks` (fail on committed secret, and scrub the git history), and Semgrep/CodeQL SAST (fail on findings). These run on every PR and block merge — catching the RCE and secrets continuously. The IDOR is a **logic/authorization** flaw scanners can't reason about: write a **functional test** (API test) asserting `GET /users/{alice}/messages` with *bob*'s token returns `403`, and add a DB-level check that reads only Alice's rows — that's an authorization test, not a security scan. For the pentest: scope the authn/authz surface, file upload, realtime WS, and privilege escalation; run on a major change; feed each finding into the threat model to prioritize by likelihood×impact and add it to the CI test backlog. The design layer ([[Threat Modeling]]/[[Security]]) sets up *why* the boundary exists; the pentest and the authz test verify it holds.
 </details>
+
+---
+> [!info] Next
+> [[Observability]] · Back to [[Software Architecture Roadmap]]

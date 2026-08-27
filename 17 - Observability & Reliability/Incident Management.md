@@ -202,3 +202,7 @@ A senior response, calm and structured:
 4. **Comm in the first minutes**: one short status ("IC named, incident declared, users affected, mitigation = rollback, next check in 5m") every few minutes. Never let status be blank.
 5. **At resolution**: run the **blameless postmortem** with the full timeline; ask what the system/process allowed, find the action items (owner+deadline), and confirm closure. Never ask "who did this" — ask "why did our controls let this through," because that's what will stop recurrence.
 </details>
+
+---
+> [!info] Next
+> [[Graceful Degradation]] · Back to [[Software Architecture Roadmap]]

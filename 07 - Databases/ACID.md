@@ -115,3 +115,7 @@ Durability requires writing the transaction to the Write-Ahead Log and fsyncing 
 <summary>Reference approach</summary>
 Chat messages are durable, multi-user, ordered, and must not be lost — durability and consistency are non-negotiable for a source of truth. The *speed* concern is almost always a read-path/caching or index problem, not an ACID problem; dropping ACID to gain speed often trades correctness for a caching win. Move to a NoSQL store only if a measured requirement (massive horizontal write scale, flexible schema) genuinely outweighs the loss of transactions/joins, and even then provide your own durability and consistency guarantees — which usually costs more than you save. The proper move is: keep messages in ACID PostgreSQL, add a cache/read replica, and reserve NoSQL for workloads that truly need it (see [[NoSQL]], [[Caching]]).
 </details>
+
+---
+> [!info] Next
+> [[Isolation Levels]] · Back to [[Software Architecture Roadmap]]

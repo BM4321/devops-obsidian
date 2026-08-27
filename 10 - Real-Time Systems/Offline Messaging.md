@@ -209,3 +209,7 @@ A user offline for a long time may have thousands of missed messages. Delivering
 
 > [!challenge] Senior Engineer Challenge
 > A user is offline for 3 weeks and accumulates 50,000 messages across 20 conversations. Design the resync so the app doesn't freeze or exhaust memory. Consider: (a) pagination strategy per conversation, (b) how the client prioritizes which conversation to sync first, (c) how read receipts and unread counts are computed without loading all 50,000 messages, and (d) how push notifications are batched so the user isn't spammed with 50,000 notifications. Where does the unread-count aggregation happen?
+
+---
+> [!info] Next
+> [[Multi-Device Synchronization]] · Back to [[Software Architecture Roadmap]]

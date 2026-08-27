@@ -64,3 +64,7 @@ Running any server process as a supervised service on a VPS (see [[VPS Concepts]
 <summary>What does `Restart=always` do and why is it important?</summary>
 It makes systemd restart the service if it exits or crashes, providing basic self-healing so a transient failure doesn't leave your service down.
 </details>
+
+---
+> [!info] Next
+> [[Nginx]] · Back to [[Software Architecture Roadmap]]

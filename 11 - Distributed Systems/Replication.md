@@ -173,3 +173,7 @@ The author must be routed to the leader (read-your-writes via session affinity) 
 ## Further Reading
 - Kleppmann, *DDIA* chapter 5 — replication.
 - DynamoDB paper (leaderless / quorum replication).
+
+---
+> [!info] Next
+> [[Sharding]] · Back to [[Software Architecture Roadmap]]

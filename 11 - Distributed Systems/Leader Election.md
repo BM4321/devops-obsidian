@@ -161,3 +161,7 @@ Simply removing leader election is NOT safe unless the work is fully idempotent 
 ## Further Reading
 - Raft paper (Ongaro & Ousterhout) — leader election in detail.
 - Kleppmann, *DDIA* chapter 9 — leaderless vs leader-based.
+
+---
+> [!info] Next
+> [[Consensus]] · Back to [[Software Architecture Roadmap]]

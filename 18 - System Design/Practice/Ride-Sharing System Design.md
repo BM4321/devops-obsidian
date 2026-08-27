@@ -117,3 +117,7 @@ Without an atomic claim, two concurrent riders could each read "driver D is avai
 
 ## Further Reading
 [[High Availability Design]] · [[Capacity Estimation]] · [[Consistency Models]] · [[Payment System Design]]
+
+---
+> [!info] Next
+> [[System Design Practice Index]] · Back to [[Software Architecture Roadmap]]

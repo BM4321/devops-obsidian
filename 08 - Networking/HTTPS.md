@@ -168,3 +168,7 @@ SNI is a hostname sent in the TLS ClientHello so the server can pick the correct
 <summary>3. Why is it common to terminate TLS at a reverse proxy instead of the app server?</summary>
 It centralizes certificate management/renewal, offloads the crypto handshake CPU, enables edge caching/compression, and keeps app servers simpler — especially behind a CDN or load balancer.
 </details>
+
+---
+> [!info] Next
+> [[WebSockets]] · Back to [[Software Architecture Roadmap]]

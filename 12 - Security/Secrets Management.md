@@ -210,3 +210,7 @@ The person/role that administers and rotates secrets is distinct from the applic
 > <details><summary>Reference approach</summary>
 > Immediate: **rotate the JWT signing key first** (it forges auth — highest, most immediate risk; coordinate to avoid mass logout by issuing new tokens), then the **database credentials**, then any **API keys** the contractor could have read. Order by blast radius × time-to-exploit. Remove the contractor's access everywhere immediately (SSO/IdP, repo, secrets, cloud IAM). Longer-term guardrails: (1) **scan git history/CI** for committed secrets and force rotation of any found; (2) move secrets to a **secret manager** with least-privilege policies so no single cloneable `.env` exists; (3) replace long-lived static credentials with **short-lived, automatically-rotated** credentials and **workload identity**; (4) enforce **repo access reviews** and least-privilege on departure; (5) enable **audit logging** so the contractor's reads are known. The root fixes are structural: don't centralize secrets in a clonable file, and make credentials short-lived and revocable.
 > </details>
+
+---
+> [!info] Next
+> [[Encryption]] · Back to [[Software Architecture Roadmap]]

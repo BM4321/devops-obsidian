@@ -125,3 +125,7 @@ No. Transactions guarantee atomicity (all-or-nothing), not isolation (how one tr
 <summary>Reference approach</summary>
 A single DB transaction can't span separate stores; you need distributed coordination. Options: (1) two-phase commit (2PC) via a coordinator — guarantees atomicity but is slow and needs a coordinator failure recovery; (2) an outbox pattern + idempotent consumers with a compensating rollback (saga) — eventually consistent, no global lock, but only eventually consistent and requires compensating steps on failure. The tradeoff: strong atomicity (2PC, lower availability, complexity) vs. eventual consistency (saga, higher availability, more code). Choose based on whether the failure window of a saga is acceptable (see [[Distributed Systems Fundamentals]], [[Message Queues]]).
 </details>
+
+---
+> [!info] Next
+> [[ACID]] · Back to [[Software Architecture Roadmap]]

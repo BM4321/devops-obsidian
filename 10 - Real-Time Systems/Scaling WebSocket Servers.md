@@ -284,3 +284,7 @@ Node-local: the live socket objects and per-connection buffers. Shared (Redis): 
 
 > [!challenge] Senior Engineer Challenge
 > You have 20 WebSocket servers behind a sticky-session load balancer, all connected to a single Redis instance. A viral event causes 500k users to connect simultaneously. Design the scaling response. Consider: (a) how you detect that Redis is becoming the bottleneck, (b) how you shard or cluster Redis without breaking pub/sub fan-out, (c) how you handle the load balancer's connection limit, (d) how you prevent a thundering herd when the event ends and users disconnect, and (e) how you monitor per-server connection counts to detect an uneven distribution. What breaks first, and what's your mitigation order?
+
+---
+> [!info] Next
+> [[Typing Indicators]] · Back to [[Software Architecture Roadmap]]

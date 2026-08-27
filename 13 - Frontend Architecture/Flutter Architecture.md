@@ -191,3 +191,7 @@ It's the app's single "front door" to data. It hides whether a read comes from s
 
 > [!challenge] Senior Engineer Challenge
 > The chat client's `ConversationListScreen` rebuilds the entire list — and janks — whenever a single unread badge changes, even though the network and sqlite are untouched. Using what you know about Flutter's element tree, `const`, and keys, redesign the rebuild so only the affected list row repaints. Then extend it: a new message arriving should update the row's preview *without* rebuilding the whole `MessageList`. Where does the unread-count state belong so that only its row subscribes?
+
+---
+> [!info] Next
+> [[State Management]] · Back to [[Software Architecture Roadmap]]

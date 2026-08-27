@@ -198,3 +198,7 @@ Replication protects against hardware failure by keeping live copies, but if a b
 - PostgreSQL docs — *Backup and Restore*.
 - *Site Reliability Engineering* (Google) — backup and recovery chapters.
 - 3-2-1 backup rule — industry standard guidance.
+
+---
+> [!info] Next
+> [[Disaster Recovery]] · Back to [[Software Architecture Roadmap]]

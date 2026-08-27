@@ -223,3 +223,7 @@ With E2EE, each device has its own keys, so a message must be encrypted separate
 
 > [!challenge] Senior Engineer Challenge
 > A user has 4 devices. They read a conversation on their phone while simultaneously reading the same conversation on their laptop, and both devices are offline at different times. Design the read-state synchronization so both devices converge to the same watermark without the user seeing messages as "unread" on one device after reading on another. Then extend it: the user edits a shared document on two devices offline, producing conflicting edits. How do vector clocks detect the conflict, and what merge strategy do you choose?
+
+---
+> [!info] Next
+> [[Scaling WebSocket Servers]] · Back to [[Software Architecture Roadmap]]

@@ -4,7 +4,7 @@ type: project
 stage: "Capstone"
 status: not-started
 prerequisites:
-  - "[[Project 7 — Distributed Chat System]]"
+  - "[[Project 8 — Distributed Chat System]]"
   - "[[Software Architecture Roadmap]]"
 related:
   - "[[Project Index]]"

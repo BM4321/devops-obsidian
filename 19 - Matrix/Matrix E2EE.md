@@ -194,3 +194,7 @@ The sender creates a Megolm session key and distributes it to each member's devi
 ## Senior Engineer Challenge
 > [!challenge] Senior Challenge
 > A group room has 10,000 members. Every time the session rotates, the sender must distribute a new Megolm key to every member's device over Olm — that's 10,000+ Olm messages per rotation. Design a more scalable key-distribution strategy: how do you reduce the fan-out, how do you handle members who are offline during rotation, and how do you balance forward secrecy against the cost of rotation? Consider a hierarchical or delegated distribution model. Think before reading further.
+
+---
+> [!info] Next
+> [[Matrix Cryptography Concepts]] · Back to [[Software Architecture Roadmap]]

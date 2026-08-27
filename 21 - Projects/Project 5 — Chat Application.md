@@ -85,11 +85,11 @@ erDiagram
 - [ ] Duplicate delivery → dedupe (see [[Idempotency]])
 
 ## Scaling Considerations
-Note what would break at 2 servers — you'll fix it in Project 7 (see [[Scaling WebSocket Servers]]).
+Note what would break at 2 servers — you'll fix it in Project 8 (see [[Scaling WebSocket Servers]]).
 
 ## Final Assessment
 You can trace a message from sender's client → server → DB → other clients, and explain presence/read-receipt storage and the offline case.
 
 ---
 > [!info] Next
-> [[Project 6 — Production Deployment]]
+> [[Project 6 — Hardened Chat App]]

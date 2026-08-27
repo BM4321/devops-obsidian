@@ -226,3 +226,7 @@ Full user journeys (that's E2E), security/authz details, performance, or interac
 > <details><summary>Reference approach</summary>
 > Create consumer contracts: web expects `{id, sender, text, created_at}`; iOS expects `{id, sender, text, created_at}` and parses it; partner expects `{id, text}` only. Publish all to the broker. Provider runs Pact-verify: the rename `created_at`→`timestamp` breaks web & iOS (they assert `created_at`) but not partner. So the rename is **breaking** for 2/3 consumers — you must either add the rename back / add `created_at` back / coordinate, or ship it behind a version. Adding `replies` is **non-breaking** (Pact ignores extra fields unless consumer asserts absence), so it's safe. `can-i-deploy chat-api --latest` checks all consumers' verify results before the API can ship — turning a would-be cross-team breakage into a CI gate you resolve deliberately, per consumer.
 </details>
+
+---
+> [!info] Next
+> [[Load Testing]] · Back to [[Software Architecture Roadmap]]

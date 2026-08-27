@@ -139,7 +139,7 @@ tags:
 - **Prerequisite:** STAGE 8 + 9 + 10
 - **Concepts:** architecture · homeservers · rooms · events · state · federation · CS API · SS API · sync · identities · devices · E2EE · cryptography · Synapse · SDKs.
 - **Notes:** [[Matrix]] · [[Matrix Architecture]] · [[Matrix Federation]] · [[Matrix E2EE]] · [[Synapse]] · [[Matrix SDKs]]
-- **Project:** [[Project 8 — Matrix-Based Chat Client]]
+- **Project:** [[Project 9 — Matrix-Based Chat Client]]
 
 ## Capstone
 - **Deliverable:** [[Capstone Project]] — production-grade chat platform, Option A (build yourself) vs Option B (Matrix).

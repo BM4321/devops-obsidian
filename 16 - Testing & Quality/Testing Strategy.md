@@ -224,3 +224,7 @@ Asserting that the code *called* a mocked dependency in a specific way (mock int
 > <details><summary>Reference approach</summary>
 > Frame it as a risk/cost reallocation, not more tests. Outage #1 (ordering) is a real-DB integration test with Testcontainers + a unique/ordered index — move it from a mocked unit test. Outage #2 (WS handshake) is an API/E2E test doing an actual WebSocket connect + send + receive, not a mocked socket. Delete mocked-implementation tests (the ~40% that assert call shapes); their value is negative. Keep the pure-logic unit tests. Budget: fast suite (unit + integration) < 5 min gates PRs; slow suite (e2e + load + security) gates releases. Measure success by: defects caught per layer per week (tracked), CI green-run time, flake rate, and crucially time-to-detection of a real regression — the strategy is working when the suite *finds* the next bug before users do. Propose an incident-review loop feeding new risk into the budget.
 </details>
+
+---
+> [!info] Next
+> [[Test Pyramid]] · Back to [[Software Architecture Roadmap]]

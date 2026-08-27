@@ -209,3 +209,7 @@ A stored derived value is a second copy that can drift out of sync with its sour
 
 > [!challenge] Senior Engineer Challenge
 > The chat client must show three things that stay perfectly consistent: the conversation list, per-conversation unread counts, and a global sync status (e.g. "2 messages queued"). A message can arrive via user action, network poll, or push, and each must update all three. Design the state layer. Decide: (a) how many controllers/stores you need and how they relate, (b) whether unread counts are derived or stored and from what, (c) how the optimistic message transitions to confirmed without flicker, and (d) how you test that all three widgets never disagree. What breaks if you give each of the three its own independent state?
+
+---
+> [!info] Next
+> [[Networking]] · Back to [[Software Architecture Roadmap]]

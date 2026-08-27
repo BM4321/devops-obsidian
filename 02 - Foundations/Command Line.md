@@ -61,3 +61,7 @@ It connects the standard output of cmd1 to the standard input of cmd2, so cmd2 c
 ---
 > [!info] Review
 > Practice in [[LAB — Set Up the Toolchain]].
+
+---
+> [!info] Next
+> [[Debugging]] · Back to [[Software Architecture Roadmap]]

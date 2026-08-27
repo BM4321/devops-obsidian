@@ -235,3 +235,7 @@ Each Dockerfile instruction creates a layer, and Docker caches layers. If a laye
 - Docker official docs — *Dockerfile best practices*.
 - *Docker Deep Dive* (Nigel Poulton).
 - OCI image spec — the open standard Docker images follow.
+
+---
+> [!info] Next
+> [[Docker Compose]] · Back to [[Software Architecture Roadmap]]

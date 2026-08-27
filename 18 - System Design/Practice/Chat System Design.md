@@ -126,3 +126,7 @@ Keep a **single room-orderer** that assigns sequence — order is non-negotiable
 
 ## Further Reading
 [[Real-Time Systems]] · [[Scaling WebSocket Servers]] · [[Message Delivery]] · [[Message Queues]] · [[Capstone Project]] · [[Presence]]
+
+---
+> [!info] Next
+> [[System Design Practice Index]] · Back to [[Software Architecture Roadmap]]

@@ -50,3 +50,7 @@ Metrics collection + alerting for most systems. Pair with [[Grafana]] for dashbo
 <summary>Why does Prometheus pull metrics instead of receiving pushes?</summary>
 Pulling lets Prometheus control its own scrape schedule and immediately detect a dead target (scrape failure), whereas push-based systems can't distinguish "slow" from "down" and may be overwhelmed by flurries of pushes.
 </details>
+
+---
+> [!info] Next
+> [[Metrics]] · Back to [[Software Architecture Roadmap]]

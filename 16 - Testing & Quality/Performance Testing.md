@@ -207,3 +207,7 @@ Performance measures latency/throughput characteristics at a given load (the "ho
 > <details><summary>Reference approach</summary>
 > Benchmark at a fixed, reproducible rate (e.g., 50 req/s of realistic GET /history on a channel with N=200 messages), on a stable env, warm-cached; record and gate on p99 < 200ms and p95 < 120ms as thresholds that fail CI. Profile with py-spy / cProfile on a large channel: look for the hot function — if repeated per-message DB calls, batch into one `IN`; if serialization, stream or use a faster encoder; if a pool lock, review connection reuse. Re-benchmark to confirm the p99 moved below the SLO; commit the benchmark as a regression gate. Relation to load: this benchmark gives latency-per-request to feed the capacity estimate (throughput = max under target p99 from load test). Load answers "how much can I sustain?", performance answers "how fast is the experience?" — together they tell you both the comfort and the ceiling.
 </details>
+
+---
+> [!info] Next
+> [[Security Testing]] · Back to [[Software Architecture Roadmap]]

@@ -147,3 +147,7 @@ The optimizer chooses the plan from *estimated* row counts. If statistics are st
 ## Further Reading
 - PostgreSQL docs — *EXPLAIN* and *Performance Tips*.
 - *Understanding EXPLAIN* by Bertens & van Hees — the canonical practical guide.
+
+---
+> [!info] Next
+> [[Migrations]] · Back to [[Software Architecture Roadmap]]

@@ -167,3 +167,7 @@ Containers are ephemeral and stateless by design; a database needs durable, pers
 <summary>Reference approach</summary>
 **WebSocket chat:** containers behind a load balancer. WebSockets are long-lived, stateful connections — serverless functions have execution-time limits and cold starts that break long-lived connections, and VMs are heavier than needed. Containers give you horizontal scaling (add instances as connections grow), fast deploys, and portability. You must make the app **stateless** (store session/room state in Redis) so any instance can serve any connection. **Image processing:** serverless. It's bursty, short-lived, and event-driven (triggered by upload), so serverless scales to zero when idle (no cost) and scales out automatically under load — perfect fit. The senior answer pairs a long-running, connection-oriented workload with containers and a bursty, short-lived workload with serverless, and explicitly handles the statelessness requirement of the former.
 </details>
+
+---
+> [!info] Next
+> [[Managed Databases]] · Back to [[Software Architecture Roadmap]]

@@ -251,3 +251,7 @@ A service is a container definition (image, ports, env, volumes). A network is a
 - Docker Compose official docs — *Compose file reference*.
 - Docker docs — *Networking in Compose*.
 - *Docker Deep Dive* (Nigel Poulton) — Compose chapter.
+
+---
+> [!info] Next
+> [[Nginx]] · Back to [[Software Architecture Roadmap]]

@@ -225,3 +225,7 @@ When the risk is at the seam — real schema, constraints, ordering, mapping, ro
 > <details><summary>Reference approach</summary>
 > Add a `@pytest.fixture(scope="module")` that starts a Postgres container, runs migrations, and yields the store. Use a `tx` fixture per test: BEGIN, run, ROLLBACK so no cleanup. Integration test #1: `store.insert(msg)` twice with the same `(channel_id, client_message_id)` and `pytest.raises(IntegrityError)` on the second — proving the unique constraint is real. Integration test #2: insert 3 messages with out-of-order timestamps, call `store.list(channel)`, assert ascending order, and confirm the partial index makes that O(log n), not O(n scan). The mocked test missed both: it never runs real DDL (constraint) and returns a pre-sorted in-memory list (ordering). The migration fix: apply the `UNIQUE` constraint and the partial index in the same migration and let the app retry on `IntegrityError`; integration tests then guard the migration forever.
 </details>
+
+---
+> [!info] Next
+> [[API Testing]] · Back to [[Software Architecture Roadmap]]

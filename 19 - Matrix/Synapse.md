@@ -161,3 +161,7 @@ For a **tiny, single-user, or resource-constrained** setup, a lighter server lik
 ## Senior Engineer Challenge
 > [!challenge] Senior Challenge
 > You're deploying Synapse for a company with 5,000 users and heavy federation. Design the production architecture: how do you scale Synapse (single instance vs multiple workers), what database and media storage do you use, how do you front it with Nginx and TLS, and how do you monitor federation health and E2EE key management? What are the top three operational risks and your mitigations? Think before reading further.
+
+---
+> [!info] Next
+> [[Matrix SDKs]] · Back to [[Software Architecture Roadmap]]

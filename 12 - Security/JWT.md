@@ -242,3 +242,7 @@ When immediate revocation matters (logout, bans), or for simple first-party same
 > <details><summary>Reference approach</summary>
 > Use a **token-versioned claims approach with a short-lived denylist** as a backstop. (1) Include a `tver` (token version) and `jti` claim in every JWT; store the user's current `tver` in Redis/DB. On password change/account deletion, **increment `tver`** — validation rejects any token whose `tver` is stale. To stay fast on the hot path, the gateway **caches the latest `tver` per user in memory/Redis with a short TTL** (e.g., 10–30s), so revocation propagates within the cache TTL without a DB hit per request; only the cache refresh touches storage. For deleted/blacklisted `jti`s (e.g., a specific stolen token), keep a **small denylist of jti with their expiry**, checked only when a token's `tver` passes — most requests skip it. Accepted tradeoff: revocation is "near-instant" (within cache TTL) and requires a little distributed cache state, sacrificing pure statelessness at the edge but keeping the hot path DB-free. This balances the JWT scaling win against product's instant-revocation requirement.
 > </details>
+
+---
+> [!info] Next
+> [[Password Hashing]] · Back to [[Software Architecture Roadmap]]

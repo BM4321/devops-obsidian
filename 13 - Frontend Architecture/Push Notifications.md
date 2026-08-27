@@ -164,3 +164,7 @@ Push is unreliable (providers can be flaky, rate-limited, or disabled by the use
 
 > [!challenge] Senior Engineer Challenge
 > A chat user is offline for 3 days across 4 devices (phone, tablet, two desktops), and 30 messages arrive in one conversation. Design the push + sync strategy so the user is informed but not spammed, and all devices converge. Consider: (a) how many push tokens exist and how the backend decides whether to push at all vs. rely on sync, (b) how you avoid sending 30 notifications when 1 banner ("3 new messages in Conversation X") is better, (c) how a data-message wake triggers a pull that doesn't compete with the live WebSocket when the app is reopened, and (d) how you handle a device whose token expired or whose push permission was revoked. When is it acceptable to send no push at all, and how does the user still find out?
+
+---
+> [!info] Next
+> [[Distributed Systems Fundamentals]] · Back to [[Software Architecture Roadmap]]

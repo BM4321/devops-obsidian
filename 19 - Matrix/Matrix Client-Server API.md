@@ -191,3 +191,7 @@ The client includes a **`txnId`** (transaction ID) when sending an event. If the
 ## Senior Engineer Challenge
 > [!challenge] Senior Challenge
 > A client has been offline for 3 days and has 500 rooms, some with thousands of missed events. On reconnect, a naive `/sync` with the old `since` token would return a huge response. Design the client's catch-up strategy: how do you prioritize which rooms to sync first, how do you avoid blocking the UI, how do you handle the large initial response, and how do you reconcile the local cache with the server's state? Consider memory, bandwidth, and user experience. Think before reading further.
+
+---
+> [!info] Next
+> [[Matrix Server-Server API]] · Back to [[Software Architecture Roadmap]]

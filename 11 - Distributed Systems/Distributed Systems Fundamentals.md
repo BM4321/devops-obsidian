@@ -225,3 +225,7 @@ Root cause is **partial failure + reordering**: you added multiple nodes but kep
 - *Designing Data-Intensive Applications* (Kleppmann) — the definitive treatment.
 - *Notes on Distributed Systems* — the fundamental fallacies.
 - Lamport's "Time, Clocks, and the Ordering of Events".
+
+---
+> [!info] Next
+> [[CAP Theorem]] · Back to [[Software Architecture Roadmap]]

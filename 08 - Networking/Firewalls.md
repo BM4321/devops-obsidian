@@ -157,3 +157,7 @@ The DB should never be reachable from the internet — only the app needs it, ov
 <summary>3. Why is a firewall insufficient for application security?</summary>
 It inspects network/IP/port (and maybe state), not the *meaning* of the HTTP payload. SQLi, XSS, and auth bypass occur at the application layer and need a WAF and secure app code, not just a firewall.
 </details>
+
+---
+> [!info] Next
+> [[Backend Architecture]] · Back to [[Software Architecture Roadmap]]

@@ -249,3 +249,7 @@ Keep it as a small resource or an action-style `POST`. Example: `POST /conversat
 > [!challenge] Senior Challenge
 > A product manager asks for an endpoint that returns **"the full conversation with all messages, all members, and read receipts"** in one call, because the client wants to render a screen in a single request. 
 > Analyze the tradeoffs: is this a resource or a composite/aggregation? What happens to caching, pagination, bandwidth, and N+1 as conversations grow to 10k messages? Propose a contract that keeps REST uniform while serving the client's need — consider a `GET /conversations/{id}` with embedded cursor-paginated messages + `members` reference, or a purpose-built "renders" endpoint (`GET /conversations/{id}/view`). Justify which and when. Address: consistency of member/message data, payload size, and how versioning would treat such an endpoint.
+
+---
+> [!info] Next
+> [[API Versioning]] · Back to [[Software Architecture Roadmap]]

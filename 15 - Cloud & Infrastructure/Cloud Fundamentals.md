@@ -170,3 +170,7 @@ You trade control and flexibility for reduced operational burden. PaaS handles t
 <summary>Reference approach</summary>
 Start with (a) a single VPS to keep cost and complexity near zero and to learn the mechanisms — but design the app to be **stateless** and keep the DB separate so it can move later. The migration triggers are concrete and measurable: when you need automated backups/HA (move DB to managed), when static assets grow (move to object storage + CDN), when the single box can't absorb spikes or you need zero-downtime deploys (move the API to autoscaling compute behind a load balancer). Adopt IaC (Terraform) *before* the multi-service move so the environment is reproducible. Skip Kubernetes until you have many services, a dedicated platform team, and a real orchestration need. The senior answer is a **progressive path with explicit triggers**, not a one-time "best" choice.
 </details>
+
+---
+> [!info] Next
+> [[VPS Concepts]] · Back to [[Software Architecture Roadmap]]

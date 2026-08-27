@@ -244,3 +244,7 @@ A clean close is a `Close` frame (opcode 0x8) with a status code — the server 
 
 > [!challenge] Senior Engineer Challenge
 > You run 5 WebSocket servers behind a sticky-session load balancer. A user's connection to server 3 dies abruptly. Their client reconnects and the load balancer routes them to server 5. What state is lost, what must be resynced, and how do you ensure the user doesn't miss messages or see duplicates? Sketch the reconnect + resync flow and identify where Redis must be involved.
+
+---
+> [!info] Next
+> [[Presence]] · Back to [[Software Architecture Roadmap]]

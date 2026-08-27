@@ -164,3 +164,7 @@ A naive Redis lock is NOT enough for this correctness-critical operation: a GC p
 ## Further Reading
 - Kleppmann, "How to do distributed locking" (2016).
 - Martin Kleppmann's fencing token discussion in *DDIA*.
+
+---
+> [!info] Next
+> [[Message Queues]] · Back to [[Software Architecture Roadmap]]

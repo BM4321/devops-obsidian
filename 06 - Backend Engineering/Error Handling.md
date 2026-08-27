@@ -121,3 +121,7 @@ Because the client can't act on a stack trace and exposing it leaks internal det
 
 > [!challenge]
 > Senior Engineer Challenge: Design an error-handling strategy for a chat API that must (a) return consistent, structured errors, (b) never leak internals, (c) support safe retries of message sends, and (d) give operators a way to trace a failure end-to-end. Specify the error taxonomy, status codes, idempotency mechanism, and what goes in logs vs responses.
+
+---
+> [!info] Next
+> [[Logging]] · Back to [[Software Architecture Roadmap]]

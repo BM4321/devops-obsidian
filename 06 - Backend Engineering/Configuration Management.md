@@ -111,3 +111,7 @@ Because env vars and config files are often committed to git, logged, or visible
 
 > [!challenge]
 > Senior Engineer Challenge: Design a configuration strategy for a chat app deployed across dev, staging, and prod with multiple secrets (DB, JWT, third-party APIs). Specify what goes in env vars vs config files vs a secret manager, how you validate config at startup, and how you prevent secrets from ever reaching the repo or logs.
+
+---
+> [!info] Next
+> [[Dependency Injection]] · Back to [[Software Architecture Roadmap]]

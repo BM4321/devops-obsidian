@@ -167,3 +167,7 @@ An unbounded queue grows memory until the process crashes or slows everything. B
 ## Further Reading
 - *Designing Data-Intensive Applications*, chapter 11 — message queues.
 - AWS SQS & Kafka documentation on delivery semantics.
+
+---
+> [!info] Next
+> [[Pub-Sub]] · Back to [[Software Architecture Roadmap]]

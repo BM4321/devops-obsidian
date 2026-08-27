@@ -152,3 +152,7 @@ No. UDP is unordered — datagrams can arrive in any order or not at all. Orderi
 <summary>3. Name two common protocols that run over UDP and why they fit.</summary>
 DNS (single query/response, retry is cheap) and VoIP/WebRTC (real-time, tolerates loss, can't wait for retransmit). NTP also uses UDP because timestamps must be immediate.
 </details>
+
+---
+> [!info] Next
+> [[TLS]] · Back to [[Software Architecture Roadmap]]

@@ -255,3 +255,7 @@ Client credentials is for machine-to-machine where no user is involved (the clie
 > <details><summary>Reference approach</summary>
 > Mobile chat app: **authorization code + PKCE**. The PKCE code_verifier (random, stored in secure storage) proves the app owns the code; redirect_uri is validated to the app's registered scheme. Access token short-lived (minutes), stored in secure storage (not localStorage); refresh token stored securely and used to obtain new access tokens, never sent to the resource server. Analytics service: **client credentials** with its own client_id/secret from the secret manager; token scoped to the analytics API only. Leaked access token is low-value due to short lifetime + scope; rely on TLS, secure storage, and revocation via refresh-token invalidation. Scope enforcement: the resource server checks the token's `scope` claim on every request — analytics token cannot call chat mutation endpoints.
 > </details>
+
+---
+> [!info] Next
+> [[OpenID Connect]] · Back to [[Software Architecture Roadmap]]

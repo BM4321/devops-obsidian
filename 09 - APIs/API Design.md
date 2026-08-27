@@ -277,3 +277,7 @@ The tables are **implementation**; consumers need **behavior and shapes**. Expos
 > [!challenge] Senior Challenge
 > The product wants `POST /conversations/{id}/messages` to also support **scheduled send**, **edit**, **delete-for-everyone**, and **reply-to** — and a partner wants to push messages into a conversation *from their system*. 
 > Design the minimal set of endpoints, verbs, status codes, idempotency and error-model rules for all of these, as a written contract. State explicitly what is a resource vs an action, what is idempotent, what is additive-safe, and what breaks the existing version. Consider: editing is not idempotent in the natural language sense — how do you make concurrent edits safe? How do you represent "delete-for-everyone" vs "edit" when they collide? What does the partner's inbound push look like — is it a different contract (webhook-in / API-out)? Write the reasoning, not just the endpoints.
+
+---
+> [!info] Next
+> [[REST]] · Back to [[Software Architecture Roadmap]]

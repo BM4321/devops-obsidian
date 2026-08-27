@@ -136,3 +136,7 @@ The predicate applies a function (`lower()`) to the column, so a plain index on 
 ## Further Reading
 - PostgreSQL docs — *Indexes* chapter. 
 - Use `EXPLAIN (ANALYZE)` to see whether the planner actually uses your index.
+
+---
+> [!info] Next
+> [[Transactions]] · Back to [[Software Architecture Roadmap]]

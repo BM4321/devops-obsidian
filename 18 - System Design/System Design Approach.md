@@ -201,3 +201,7 @@ Step 1 strips "100M users" to: ~1M *active* users, tiny concurrent load, and mos
 
 - **Alex Xu, *System Design Interview*** — why: a solid scaffold of exercises that reward the same 7-step method.
 - **Kleppmann, *Designing Data-Intensive Applications*** — why: the underlying correctness/complexity tradeoffs for the components you'll name.
+
+---
+> [!info] Next
+> [[Capacity Estimation]] · Back to [[Software Architecture Roadmap]]

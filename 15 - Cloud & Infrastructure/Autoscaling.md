@@ -172,3 +172,7 @@ For steady, predictable traffic, a single well-sized instance is simpler and che
 <summary>Reference approach</summary>
 CPU may not be the right metric — a chat API is often I/O-bound (waiting on DB/Redis/network), so CPU stays low while the request queue backs up. **Switch to a queue-depth or request-count metric** that reflects real demand. Also check **warm-up time**: new instances take time to boot, connect to the pool, and become ready — if the load balancer sends traffic before they're ready, they add load without capacity. Add a **health-check/registration delay** and a **warm-up period**. Check **cooldowns** — if they're too long, scaling lags the spike. And verify the **bottleneck isn't downstream** (DB connection limits, Redis) — scaling the API won't help if the DB is saturated. The senior answer: pick the right metric, account for warm-up, tune cooldowns, and check the downstream bottleneck.
 </details>
+
+---
+> [!info] Next
+> [[Infrastructure as Code]] · Back to [[Software Architecture Roadmap]]

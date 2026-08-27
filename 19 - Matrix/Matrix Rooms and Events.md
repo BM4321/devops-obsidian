@@ -204,3 +204,7 @@ A **message event** (`m.room.message`) is timeline content and does not change t
 ## Senior Engineer Challenge
 > [!challenge] Senior Challenge
 > A room has 10,000 members and a very active conversation. Two admins concurrently change the power levels and kick a user, and the DAG branches heavily. State resolution must merge these branches deterministically. Design the state resolution algorithm: how do you order concurrent state events, how do you handle conflicting power-level changes, and how do you guarantee every server converges on the *same* result? What are the failure modes, and how do you make resolution idempotent? Think before reading further.
+
+---
+> [!info] Next
+> [[Matrix Client-Server API]] · Back to [[Software Architecture Roadmap]]

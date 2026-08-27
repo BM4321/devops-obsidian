@@ -206,3 +206,7 @@ A senior, reality-anchored answer:
 4. **Strict internal SLO, looser SLA** — set internal SLO (99.9%) tighter than the contractual SLA (99.9%), so the error budget absorbs a bad day without breaching the contract, and you only pay credits when truly degraded.
 5. **Argue cost/benefit**: the last 0.01% of reliability costs exponentially more (the 4th vs 5th nine). 99.99% requires spending disproportionate effort that (the CEO) would see no user benefit from; instead spend the error-budget on shipping features users want. Reliability is engineered to match value, not to outshine a competitor's sticker. The senior point: **an SLO is a business decision and a budget — pick the number your users actually need and your team can sustain, not a number to win a logo contest.**
 </details>
+
+---
+> [!info] Next
+> [[Alerts]] · Back to [[Software Architecture Roadmap]]

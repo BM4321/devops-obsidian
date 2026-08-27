@@ -163,3 +163,7 @@ A bare `SETNX` on the key is **non-atomic with the side effect** and not durable
 ---
 
 > **Note:** Idempotency is the single most important correctness primitive in distributed systems — master it before attempting [[Exactly-Once Delivery]].
+
+---
+> [!info] Next
+> [[At-Least-Once Delivery]] · Back to [[Software Architecture Roadmap]]

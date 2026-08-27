@@ -219,3 +219,7 @@ Staging often has different data shapes, fewer instances, no real co-tenant traf
 > <details><summary>Reference approach</summary>
 > Workload: mix 60% POST /messages, 30% GET /history, 10% WS connect with realistic think-times; ramps 0→50→100→160→220 with 1-min holds; thresholds p95<500ms, error<1%. Run the decisive one in prod: **after hours**, start low, label traffic (`loadtest=true`) for tracing, enable auto-scaling + a watchdog that aborts if p95 exceeds the threshold, alert team, and have a rollback (drop VU instantly) plan — never at peak. Sample per-stage p95, error rate, and per-resource metrics (DB connections, Redis, API CPU). Sample result: p95 blows out at 160 VUs but DB connections/CPU is idle → the bottleneck is **not the DB**; it's the **API → Redis** connection pool (or a single writer/sequence bottleneck). Fix: scale/optimize the Redis connection pool, not the DB or API pods. Feed the resulting "sustainable = ~130 VUs / ~30 msg/s at p95<500ms" back into the capacity estimate and auto-scaling triggers — the load test makes the estimate concrete and reveals the true limiting resource.
 </details>
+
+---
+> [!info] Next
+> [[Performance Testing]] · Back to [[Software Architecture Roadmap]]

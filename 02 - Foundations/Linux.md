@@ -33,3 +33,7 @@ The full treatment lives in [[Linux Basics]]. This note exists as a canonical li
 <summary>Why should production processes run as non-root users?</summary>
 Least privilege: a compromised process can't take over the whole machine if it runs under an unprivileged user.
 </details>
+
+---
+> [!info] Next
+> [[Linux Basics]] · Back to [[Software Architecture Roadmap]]

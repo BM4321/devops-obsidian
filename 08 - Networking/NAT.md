@@ -153,3 +153,7 @@ Because the device only has a private, non-routable IP. Inbound packets arrive a
 <summary>3. Is NAT a firewall?</summary>
 Not really — it's address translation. But because it drops unsolicited inbound packets (no NAT mapping), it behaves like a restrictive firewall. It's not a real security filter.
 </details>
+
+---
+> [!info] Next
+> [[Firewalls]] · Back to [[Software Architecture Roadmap]]

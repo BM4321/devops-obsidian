@@ -227,3 +227,7 @@ Congestion control: loss triggers multiplicative decrease of the congestion wind
 <summary>3. What's the difference between flow control and congestion control?</summary>
 Flow control protects a slow receiver from a fast sender (receive window). Congestion control protects the network from overloading (congestion window). Both cap how much data a sender may have in flight.
 </details>
+
+---
+> [!info] Next
+> [[UDP]] · Back to [[Software Architecture Roadmap]]

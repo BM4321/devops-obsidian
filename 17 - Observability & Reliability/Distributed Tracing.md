@@ -193,3 +193,7 @@ The 0.5% rare event with normal averages is exactly the case aggregates hide. A 
 4. **Add high-cardinality-aware span attributes** (message_id, room_id, peer_events) so you can group "which rooms/types" correlate with the slow ones.
 5. **Diagnose the burst**: because it clusters with peer events, compare a slow trace vs a fast trace for the same room; the difference reveals whether the queue depth, the Redis write under fanout, or the gateway flush is the shared cost. The senior move: rare failures require **targeted sampling of the tail**, full propagation, and **joining trace-to-log** — averages and 100%-or-0% sampling will miss exactly this incident.
 </details>
+
+---
+> [!info] Next
+> [[Health Checks]] · Back to [[Software Architecture Roadmap]]

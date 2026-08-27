@@ -59,3 +59,7 @@ Least privilege: if the process is compromised, the attacker's blast radius is l
 ---
 > [!info] Review
 > Practice inside a VM or the lab.
+
+---
+> [!info] Next
+> [[Command Line]] · Back to [[Software Architecture Roadmap]]

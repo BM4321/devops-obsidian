@@ -267,3 +267,7 @@ A reverse proxy sits in front of backend servers and forwards client requests to
 - Nginx official docs — *Beginner's Guide* and *Reverse Proxy*.
 - Nginx docs — *Module ngx_http_proxy_module*.
 - *Nginx Cookbook* (O'Reilly).
+
+---
+> [!info] Next
+> [[CI-CD]] · Back to [[Software Architecture Roadmap]]

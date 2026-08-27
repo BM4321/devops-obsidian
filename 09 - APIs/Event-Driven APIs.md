@@ -231,3 +231,7 @@ A webhook won't work (it needs an inbound URL). Use an **event stream you pull f
 > [!challenge] Senior Challenge
 > You're adding webhooks so third parties can react to chat events, but you must guarantee **ordering within a conversation** and **at-least-once without infinite duplicates**, while consumers may be down for minutes.
 > Design: (a) how you guarantee per-conversation ordering across a distributed bus (a single queue per conversation vs partition key = conversation_id vs timestamps), (b) your delivery/retry/dead-letter policy including backoff bounds and a max-age, (c) the idempotency contract so consumers don't double-count, and (d) how you test a consumer that's down for 10 minutes and returns with an out-of-order buffer. Cross-link to [[Message Queues]], [[Event-Driven Architecture]], and [[Idempotency]]. Write the design and the ordering vs availability tradeoffs.
+
+---
+> [!info] Next
+> [[gRPC Concepts]] · Back to [[Software Architecture Roadmap]]

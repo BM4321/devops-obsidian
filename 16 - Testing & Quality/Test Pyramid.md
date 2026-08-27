@@ -212,3 +212,7 @@ Reproduce the bug at the cheapest layer (unit or integration) — where it's fas
 > <details><summary>Reference approach</summary>
 > Push to the correct layers: the cursor off-by-one is a unit test over the pagination function, not a browser scenario. Keep E2E for ~10 real journeys that exercise unique wiring (auth+send+receive+WS, invite flow, reconnect during message). E2E count should be a small constant, not a coverage proxy. For stability: use `data-testid` selectors (not fragile CSS/UI text), deterministic fixtures + real DB cleanup, retry only transient network asserts, and mark deliberately-skipped non-deterministic spots. For diagnosis: emit OpenTelemetry spans with trace IDs that E2E logs; on failure, export the trace so you can see which service/service-span errored — turning "journey failed" into "HTTP POST /messages returned 500 at step 3". Also add a dedicated E2E "tracing" endpoint. This is a strategy + observability change, not more scenarios.
 </details>
+
+---
+> [!info] Next
+> [[Unit Testing]] · Back to [[Software Architecture Roadmap]]

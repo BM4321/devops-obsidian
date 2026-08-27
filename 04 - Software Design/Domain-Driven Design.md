@@ -68,3 +68,7 @@ Complex domains with rich rules (chat has surprisingly rich rules: membership, p
 <summary>Why is exposing a `Message` and mutating it directly outside the `Conversation` root dangerous?</summary>
 It bypasses the aggregate's invariants. Someone could add a message from a non-member, or delete outside the root's control, silently violating business rules.
 </details>
+
+---
+> [!info] Next
+> [[Layered Architecture]] · Back to [[Software Architecture Roadmap]]

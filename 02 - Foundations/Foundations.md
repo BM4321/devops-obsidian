@@ -29,7 +29,7 @@ By the end you can:
 - [[Programming Fundamentals]]
 - [[Data Structures]]
 - [[Algorithms]]
-- [[Git]]
+- [[Git]] — a full interconnected Git section (hub → fundamentals → history → branching → recovery → collaboration → advanced → practice)
 - [[Linux Basics]]
 - [[Command Line]]
 - [[Debugging]]

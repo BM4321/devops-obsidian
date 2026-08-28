@@ -32,6 +32,7 @@ tags:
 **Objectives:** write and run programs, version-control your work, navigate Linux, debug systematically.
 
 - Notes: [[Programming Fundamentals]] · [[Data Structures]] · [[Algorithms]] · [[Git]] · [[Linux Basics]] · [[Command Line]] · [[Debugging]] · [[Software Development Lifecycle]]
+  - **Git is a full section** — [[Git]] (hub) → [[Git/Fundamentals/What is Version Control]] → [[Git/Fundamentals/Git Mental Model]] → [[Git/History/Git Objects]] → [[Git/History/DAG and History]] → [[Git/Branching/Branches]] → [[Git/Branching/Merge]] → [[Git/Branching/Rebase]] → [[Git/Recovery/Reset, Restore, Revert]] → [[Git/Collaboration/Remote Repositories]] → [[Git/Advanced/Git in CI-CD]] → practice in [[Git/Scenarios and Exercises]] + [[Git/Reasoning Quizzes]].
 - **Lab:** [[LAB — Set Up the Toolchain]]
 - **Project:** [[Project 1 — Simple CRUD Application]]
 - **Assessment:** [[Foundations]] → final check

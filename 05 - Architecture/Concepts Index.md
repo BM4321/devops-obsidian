@@ -11,6 +11,16 @@ tags:
 > [!abstract] Purpose
 > A map of the major concept notes across the whole curriculum, organized by theme. Use this to navigate; the graph view also links everything organically. See the [[Software Architecture Roadmap]] for the recommended reading order.
 
+## Git
+- Hub: [[Git]] — a full self-teaching section
+- Fundamentals: [[Git/Fundamentals/What is Version Control]] · [[Git/Fundamentals/Git Mental Model]] · [[Git/Fundamentals/Repository]] · [[Git/Fundamentals/Working Tree and Staging Area]] · [[Git/Fundamentals/Commits]]
+- History: [[Git/History/Git Objects]] · [[Git/History/DAG and History]] · [[Git/History/References and HEAD]] · [[Git/History/Reflog]]
+- Branching: [[Git/Branching/Branches]] · [[Git/Branching/Merge]] · [[Git/Branching/Merge Conflicts]] · [[Git/Branching/Rebase]] · [[Git/Branching/Cherry Pick]]
+- Recovery: [[Git/Recovery/Reset, Restore, Revert]] · [[Git/Recovery/Detached HEAD]]
+- Collaboration: [[Git/Collaboration/Remote Repositories]] · [[Git/Collaboration/Fetch]] · [[Git/Collaboration/Pull]] · [[Git/Collaboration/Push]] · [[Git/Collaboration/Workflows and Branching Strategies]] · [[Git/Collaboration/Code Review]]
+- Advanced: [[Git/Advanced/Git Internals and Packfiles]] · [[Git/Advanced/Git Bisect]] · [[Git/Advanced/Git Hooks]] · [[Git/Advanced/Git in CI-CD]] · [[Git/Advanced/Stash and Worktrees]]
+- Practice: [[Git/Scenarios and Exercises]] · [[Git/Reasoning Quizzes]]
+
 ## Requirements & Lifecycle
 - [[Functional vs Non-Functional Requirements]]
 - [[Assumptions Constraints and Risks]]

@@ -177,6 +177,69 @@ flowchart LR
 
 When the COVID-era traffic spiked, cloud providers ran out of IPv4 addresses and many new cloud instances came **dual-stack** (IPv4 + IPv6) or IPv6-only with NAT64. Because **IPv4 exhaustion is real**, architects must plan around IPv6 or aggressive NAT usage. Meanwhile, Docker's default bridge uses `172.17.0.0/16`, and Kubernetes services use virtual cluster-IP CIDRs — all examples of private addressing + routing inside a host. Understanding IP addressing and longest-prefix matching is what lets you reason about a VPC, a Docker network, and a VPN subnet correctly.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is an IP address, what does a subnet mask (/24) actually mean, and why can't a private IP be routed on the public internet?"
+
+## Common Wrong Mental Models
+- **Wrong:** "An IP address identifies a computer."
+  **Correct:** An IP address identifies a *network interface* (a host can have many, e.g., loopback + NIC + container). It's a location on the network, not a machine identity.
+- **Wrong:** "IPv4 addresses are unlimited."
+  **Correct:** IPv4 is 32-bit (~4.3 billion), which is why we have NAT and IPv6 (128-bit). Exhaustion drove both.
+- **Wrong:** "A /24 means 256 usable addresses."
+  **Correct:** A /24 has 256 total, but 2 are reserved (network + broadcast), so 254 usable hosts.
+- **Wrong:** "Private IPs can be routed on the internet."
+  **Correct:** RFC 1918 private ranges (10/8, 172.16/12, 192.168/16) are not globally routable; they must be NAT'd to a public address.
+
+## Scenarios
+
+### Scenario 1: "Two machines can't talk even though they're 'on the same network'"
+**Situation:** Host A (10.0.0.9/24) can't reach host B (10.0.1.9/24).
+
+**Reasoning:** They're on *different subnets* (third octet differs), so they need a router between them. Same subnet = same network portion of the address.
+
+**What you'd do:** Check the subnet masks and routing. If they must talk directly, put them on the same subnet or route between subnets.
+
+### Scenario 2: "My server is reachable internally but not from the internet"
+**Situation:** A service works on the LAN but not externally.
+
+**Reasoning:** The server likely has a private IP behind NAT. External traffic needs a public IP + port forwarding (NAT) to reach it.
+
+**What you'd do:** Configure NAT/port-forwarding on the gateway, or give the service a public IP. See [[NAT]].
+
+### Scenario 3: "I need to plan IPs for a growing network"
+**Situation:** You're designing subnets for services.
+
+**Reasoning:** Choose subnet sizes based on host counts, leaving room to grow. Use private ranges and NAT for internet access.
+
+**What you'd do:** Plan `/24` (254 hosts) or larger per segment; reserve ranges for specific purposes. This is the basis of VPC design (see [[Cloud Fundamentals]]).
+
+## Progressive Exercises
+1. **Beginner:** Use `ip addr` to find your machine's IP and subnet mask; identify the network and broadcast addresses.
+2. **Intermediate:** Given `10.0.0.0/24`, list the network, broadcast, and usable host range.
+3. **Advanced:** Set up two VMs on different subnets and observe that they need a router to communicate.
+4. **Engineering:** Design an IP/subnet plan for a multi-service deployment (web, db, internal) with room to grow.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why does IPv4 exhaustion matter, and what are the two responses?</summary>
+IPv4 is 32-bit (~4.3B addresses), insufficient for the modern internet. Responses: NAT (share one public IP among many private hosts) and IPv6 (128-bit, effectively unlimited).
+</details>
+
+<details>
+<summary>2. A host has IP 10.0.0.9/24. What's its network address and broadcast?</summary>
+Network: 10.0.0.0 (host bits all 0). Broadcast: 10.0.0.255 (host bits all 1). Usable hosts: 10.0.0.1–10.0.0.254.
+</details>
+
+<details>
+<summary>3. Why can't a private IP be routed on the public internet?</summary>
+RFC 1918 private ranges are reserved and not globally routable; public routers drop them. They must be translated to a public address via NAT.
+</details>
+
+<details>
+<summary>4. Why is an IP address a 'location' not an 'identity'?</summary>
+It identifies a network interface and can change (DHCP, NAT, renumbering). It's where a host is on the network, not who it is. Identity is a separate concern (e.g., TLS certs, auth).
+</details>
+
 ## Quiz
 
 <details>

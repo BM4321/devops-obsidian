@@ -177,6 +177,69 @@ The sweet spot: **as tight as users need and you can sustain, never tighter than
 ## Case Study
 The chat app had an uptime target of "99.99%" and a penalty-bearing SLA, but no measurement. The SRE team rewrote it: measured the **SLI** `fraction of POST /messages under 400ms`, set an **SLO** of 99.5% over 30 days, and kept the SLA at 99.9%. The error budget (0.5%) became the **gate**: teams could ship features while budget remained, and froze deploys + prioritized the DB tail-latency fix once the budget burned. A **burn-rate** alert paged on fast consumption instead of noisy per-request alarms. The lesson: **the SLO turned reliability from a wish (99.99% of the time we hope) into an enforced, tradeable, measured decision** — and the stricter internal SLO absorbed the SLA's margin.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What are SLI, SLO, and SLA, and how do they relate?" Then explain what an error budget is and why it lets you ship features.
+
+## Common Wrong Mental Models
+- **Wrong:** "An SLO is the same as an SLA."
+  **Correct:** An SLI is the measured behavior; an SLO is the target you commit to; an SLA is the contractual commitment to a customer (with penalties). The SLO is typically **stricter** than the SLA so you rarely breach the contract. They form a chain: measurement → target → obligation.
+- **Wrong:** "100% uptime is the goal."
+  **Correct:** 100% uptime is impossible/unaffordable. The error budget (100% − SLO%) is the *quantified risk you're willing to take*.
+- **Wrong:** "An SLO is just a number on a dashboard."
+  **Correct:** It's a **decision gate** — while budget remains you can ship; when exhausted you freeze features and stabilize. It turns reliability from a wish into an enforced, tradeable, measured decision.
+- **Wrong:** "A stricter SLO is always better."
+  **Correct:** A stricter SLO means a smaller error budget and more deploy freezes. Set it to absorb the SLA's margin, not to be arbitrarily strict.
+
+## Scenarios
+
+### Scenario 1: "An uptime target with no measurement"
+**Situation:** '99.99% uptime' but nothing measured.
+
+**Reasoning:** A wish, not a decision.
+
+**What you'd do:** Define an SLI (e.g., fraction of POST /messages under 400ms), set an SLO (99.5% over 30 days), and keep the SLA at 99.9%. See the Case Study above.
+
+### Scenario 2: "The error budget is burning"
+**Situation:** The budget is being consumed fast.
+
+**Reasoning:** The SLO is at risk.
+
+**What you'd do:** Freeze deploys and prioritize the fix; use a burn-rate alert. See the Case Study above.
+
+### Scenario 3: "I need to decide whether to ship"
+**Situation:** A deploy vs reliability tradeoff.
+
+**Reasoning:** The error budget is the quantified risk you're willing to take.
+
+**What you'd do:** Ship while budget remains; freeze when exhausted — no debate needed.
+
+## Progressive Exercises
+1. **Beginner:** Explain SLI vs SLO vs SLA.
+2. **Intermediate:** Define an SLI and SLO for a chat endpoint.
+3. **Advanced:** Set up an error-budget dashboard and a burn-rate alert.
+4. **Engineering:** Design the SLO strategy for a chat app: SLI, SLO, SLA, error budget, and deploy gating.
+
+## Reasoning Quiz
+<details>
+<summary>1. What are the SLI / SLO / SLA and how do they relate?</summary>
+SLI is the measured behavior (e.g. % of requests < 400ms). SLO is the target you commit to (99.5% over 30 days). SLA is the contractual commitment to a customer, usually with penalties/credits. You measure an SLI, set an SLO target, and contract an SLA; the SLO is typically stricter than the SLA so you rarely breach the contract. They form a chain: measurement → target → obligation.
+</details>
+
+<details>
+<summary>2. What is an error budget, and why does it let you ship features?</summary>
+Error budget = 100% − SLO% = the allowed amount of bad behavior. Because 100% uptime is impossible/unaffordable, the budget is the quantified risk you're willing to take. While budget remains, you're 'allowed' to deploy and take risk; when exhausted, you freeze features and stabilize. It turns the SLO into a decision gate.
+</details>
+
+<details>
+<summary>3. Why is the SLO typically stricter than the SLA?</summary>
+So you rarely breach the contractual SLA. The stricter internal SLO absorbs the SLA's margin, giving you room to react before customers are affected.
+</details>
+
+<details>
+<summary>4. Why is '100% uptime' not the goal?</summary>
+It's impossible/unaffordable. The error budget is the quantified risk you're willing to take — a tradeable decision, not a wish.
+</details>
+
 ## Quiz
 <details>
 <summary>1. What are the SLI / SLO / SLA and how do they relate?</summary>

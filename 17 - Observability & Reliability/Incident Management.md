@@ -173,6 +173,69 @@ The tension: **speed to restore vs depth of fix**. Professional incident respons
 ## Case Study
 After the chat app's gateway outage, the team's first instinct was to blame the engineer who shipped the payload change. Instead they ran a **blameless postmortem**: the timeline showed no single "bad decision" — the code had *no message-size cap*, the payload changed shape silently, and the gateway had *no timeout*. The fix wasn't "fire the engineer" but **system changes**: a payload cap, a per-message timeout, a canary, and an alert on the gateway's error rate. Six months later a similar payload shape hit the canary, tripped the alert, and rolled back *before* users noticed. The lesson: **blaming people hides the real gap in the system; the blameless postmortem found the systemic holes and fixed them so the same failure became a non-event.**
 
+## Explain It Yourself
+> Without looking at the note, explain: "What are the phases of the incident lifecycle, and why do you stabilize before finding the root cause?" Then explain what a blameless postmortem is and why blame is counterproductive.
+
+## Common Wrong Mental Models
+- **Wrong:** "Find the root cause before stabilizing."
+  **Correct:** You **stabilize first** (roll back, isolate, degraded mode) because user impact is the priority and it buys time; then investigate calmly. Investigating under fire risks uncoordinated changes that make things worse.
+- **Wrong:** "Blame the engineer who made the change."
+  **Correct:** Blame makes people hide the truth, so you never learn the real root cause. A blameless postmortem finds the systemic holes (missing caps, timeouts, canaries) and fixes them so the failure becomes a non-event.
+- **Wrong:** "Blameless means no accountability."
+  **Correct:** Blameless does not mean no accountability — it means the fix targets the process/system gap, and willful policy violation is still handled separately.
+- **Wrong:** "An incident is over when the system is back up."
+  **Correct:** The lifecycle ends with **learn** — a postmortem that prevents recurrence. Restore first, then learn why.
+
+## Scenarios
+
+### Scenario 1: "A gateway outage and the instinct to blame"
+**Situation:** A payload change caused an outage.
+
+**Reasoning:** No single 'bad decision' — the system had no message-size cap, no timeout, no canary.
+
+**What you'd do:** Run a blameless postmortem and fix the system: payload cap, per-message timeout, canary, and an alert. See the Case Study above.
+
+### Scenario 2: "The system is down — what do I do first?"
+**Situation:** User impact is happening.
+
+**Reasoning:** Stabilize first.
+
+**What you'd do:** Roll back, isolate, or enable degraded mode to restore service; then investigate the root cause calmly.
+
+### Scenario 3: "The same failure keeps recurring"
+**Situation:** A repeat incident.
+
+**Reasoning:** The postmortem didn't produce system changes.
+
+**What you'd do:** Ensure the postmortem leads to concrete system fixes (caps, timeouts, canaries, alerts) so the failure becomes a non-event.
+
+## Progressive Exercises
+1. **Beginner:** Explain the incident lifecycle phases.
+2. **Intermediate:** Walk through a scenario: stabilize first, then investigate.
+3. **Advanced:** Write a blameless postmortem that produces system changes.
+4. **Engineering:** Design the incident response for a chat app: detection, stabilization, postmortem, and prevention.
+
+## Reasoning Quiz
+<details>
+<summary>1. What are the phases of the incident lifecycle, and why do you stabilize before finding the root cause?</summary>
+Detect → triage → mitigate → resolve → learn. You stabilize first (roll back, isolate, enable degraded mode) because user impact is the priority and it buys time; then you investigate and fix the root cause calmly. Investigating under fire risks uncoordinated changes that make things worse. Restore first, then learn why it happened so it doesn't recur.
+</details>
+
+<details>
+<summary>2. What is a blameless postmortem, and why is blame counterproductive?</summary>
+A blameless postmortem reviews an incident by asking what happened, what contributed, and why the system/controls didn't catch it — without blaming individuals. Blame is counterproductive because it makes people hide the truth, so you never learn the real root cause; it also punishes honest mistakes that the system's design allowed. Blameless does not mean no accountability — it means the fix targets the process/system gap, and willful policy violation is still handled separately.
+</details>
+
+<details>
+<summary>3. Why do you stabilize before investigating?</summary>
+User impact is the priority and stabilizing buys time. Investigating under fire risks uncoordinated changes that make things worse. Restore first, then learn why.
+</details>
+
+<details>
+<summary>4. What makes an incident 'resolved' vs 'learned'?</summary>
+Resolved = service restored. Learned = a postmortem produced system changes (caps, timeouts, canaries, alerts) so the failure doesn't recur. The lifecycle ends with learn.
+</details>
+
 ## Quiz
 <details>
 <summary>1. What are the phases of the incident lifecycle, and why do you stabilize before finding the root cause?</summary>

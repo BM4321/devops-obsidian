@@ -188,6 +188,69 @@ Consumer publishes; provider proves it satisfies every consumer; the broker gate
 
 **The field rename that didn't break CI.** A chat-app API team renamed `sender` → `author` on the message response in a "no breaking change" sprint — their API tests passed, since they'd renamed the expectation too. In production, the mobile app, which parsed `sender`, silently dropped the sender name. The fix wasn't a rollback — it was *introducing consumer-driven contracts*: the mobile team published a Pact expecting `sender`; the API team's contract-verify test **immediately failed** on the rename, because the provider was now tested against the consumer's real expectation, not its own. From then on, a provider change that breaks any consumer is caught in CI before release, and both teams gained the freedom to change anything *except* the pinned contract. Lesson: contract testing is what makes **independent evolution safe** — it converts "we broke a client" from a production incident into a CI failure.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is consumer-driven contract testing, and who writes the contract?" Then explain how a provider breaking a contract is caught before production.
+
+## Common Wrong Mental Models
+- **Wrong:** "Contract testing is the same as integration testing."
+  **Correct:** Contract testing verifies the *API contract* between consumer and provider without running the consumer — the consumer declares its expectation (Pact), and the provider is tested against it. It's not a full integration test.
+- **Wrong:** "The provider defines the contract."
+  **Correct:** In consumer-driven contracts, the **consumer** declares the exact request/response it expects; the provider is tested against that declaration. The consumer's expectation is the source of truth.
+- **Wrong:** "If my API tests pass, I haven't broken a client."
+  **Correct:** Your API tests use your own expectations. A consumer may depend on a field you renamed. Contract testing catches that by testing the provider against the consumer's real expectation.
+- **Wrong:** "Contract testing is only for external APIs."
+  **Correct:** It's valuable for any service-to-service boundary where independent evolution matters — internal microservices too.
+
+## Scenarios
+
+### Scenario 1: "A field rename broke the mobile app in production"
+**Situation:** The API renamed `sender` → `author`; API tests passed but the mobile app broke.
+
+**Reasoning:** The API tested against its own expectations, not the consumer's.
+
+**What you'd do:** Introduce consumer-driven contracts — the mobile team publishes a Pact expecting `sender`; the provider's contract-verify test fails on the rename. See the Case Study above.
+
+### Scenario 2: "Two teams want to evolve independently"
+**Situation:** Provider and consumer change at different paces.
+
+**Reasoning:** Contract testing makes independent evolution safe.
+
+**What you'd do:** Publish consumer contracts; the provider is tested against them, so it can change anything except the pinned contract.
+
+### Scenario 3: "A breaking change is caught in CI, not production"
+**Situation:** A provider change breaks a consumer.
+
+**Reasoning:** Contract-verify tests run every published consumer pact against the provider.
+
+**What you'd do:** Ensure the provider's CI runs contract-verify against all consumer pacts, so a break is a CI failure, not an incident.
+
+## Progressive Exercises
+1. **Beginner:** Explain who writes the contract in consumer-driven testing.
+2. **Intermediate:** Write a Pact contract for a chat API endpoint.
+3. **Advanced:** Set up provider contract-verify in CI so a consumer break fails the build.
+4. **Engineering:** Design the contract testing strategy for a chat app's service boundaries.
+
+## Reasoning Quiz
+<details>
+<summary>1. What is consumer-driven contract testing and who writes the contract?</summary>
+The consumer declares the exact request/response it expects; the provider is tested against that declaration. The consumer's expectation is the source of truth, published as a Pact contract.
+</details>
+
+<details>
+<summary>2. How does a provider breaking a contract get caught before production?</summary>
+The provider's contract-verify test runs every published consumer pact against the provider; if a provider change violates any consumer's expectation, that provider test fails — even though the provider never runs the consumer.
+</details>
+
+<details>
+<summary>3. Why isn't 'my API tests pass' enough to know I didn't break a client?</summary>
+Your API tests use your own expectations. A consumer may depend on a field you renamed. Contract testing tests the provider against the consumer's real expectation.
+</details>
+
+<details>
+<summary>4. What does contract testing make safe?</summary>
+Independent evolution — a provider can change anything except the pinned contract, and a consumer break is caught in CI, not production.
+</details>
+
 ## Quiz
 
 <details>

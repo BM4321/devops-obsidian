@@ -187,6 +187,69 @@ The unit's dependencies are **injected** (constructor args / params) so tests ca
 
 **A chat app's cursor bug.** A team shipped `GET /messages` pagination that, for the *last* page, returned an empty cursor that made the client loop forever asking for more. No E2E or integration caught it because those tests only hit the happy first page. The fix and the protection were both unit-level: a test `test_paginate_returns_none_cursor_when_no_more_pages` pinned the contract that the *terminal* page yields `cursor is None` (sentinel), and a companion `test_client_stops_when_cursor_none` guarded the client loop. Both are pure, instant, deterministic unit tests — and they'd have caught the exact prod bug in a millisecond on CI. That's the payoff of naming behavior and testing the edge case *at the unit level*, where it's cheap to be thorough.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What makes a test a unit test, and what are the three parts of AAA?" Then explain why testing the edge case at the unit level is cheap and effective.
+
+## Common Wrong Mental Models
+- **Wrong:** "A unit test can use a real database."
+  **Correct:** A unit test verifies one unit in isolation with no real I/O — dependencies are mocked/stubbed — so it's fast, deterministic, and localizing. Any real-DB/network test is integration.
+- **Wrong:** "Unit tests are less valuable than E2E."
+  **Correct:** Unit tests are cheap to be thorough on — they catch edge cases (like a terminal cursor) that E2E/integration often miss because those only hit the happy path.
+- **Wrong:** "Coverage is the goal of unit tests."
+  **Correct:** The goal is verifying *behavior*, especially edge cases, deterministically and fast. Coverage is a byproduct, not the point.
+- **Wrong:** "Unit tests are just for the happy path."
+  **Correct:** Their value is testing edge cases and failure modes cheaply — the exact places bugs live.
+
+## Scenarios
+
+### Scenario 1: "A pagination bug ships that no test caught"
+**Situation:** The last page returns an empty cursor, making the client loop forever.
+
+**Reasoning:** E2E/integration only hit the happy first page.
+
+**What you'd do:** Add unit tests pinning the terminal-page contract (`cursor is None`) and the client stop condition. See the Case Study above.
+
+### Scenario 2: "A refactor breaks many tests"
+**Situation:** Tests coupled to implementation.
+
+**Reasoning:** Tests assert internals/mocks, not behavior.
+
+**What you'd do:** Test behavior, not implementation; keep tests fast and deterministic.
+
+### Scenario 3: "Unit tests pass but the app is broken"
+**Situation:** A seam/DB bug slips through.
+
+**Reasoning:** Unit tests mock the seam; they can't validate real integration.
+
+**What you'd do:** Add integration tests for the seams. See [[Integration Testing]].
+
+## Progressive Exercises
+1. **Beginner:** Write a unit test with AAA for a pure function.
+2. **Intermediate:** Test an edge case (terminal cursor) at the unit level.
+3. **Advanced:** Refactor an implementation-coupled test to a behavior test.
+4. **Engineering:** Design the unit test suite for a chat app's message logic, covering edge cases cheaply.
+
+## Reasoning Quiz
+<details>
+<summary>1. What makes a unit test a 'unit' test (vs integration)?</summary>
+It verifies one unit (function/class) in isolation with no real I/O — dependencies are mocked/stubbed — so it's fast, deterministic, and localizing. Any real-DB/network test is integration.
+</details>
+
+<details>
+<summary>2. What are the three parts of AAA, and give a concrete example?</summary>
+Arrange (set up inputs + mocks), Act (call the unit once), Assert (verify outcome). E.g., arrange a 5-message list, act `paginate(list, 3, None)`, assert the page is the first 3 and a cursor exists.
+</details>
+
+<details>
+<summary>3. Why is testing edge cases at the unit level effective?</summary>
+It's cheap to be thorough at the unit level — fast, deterministic, and localizing. Edge cases (like a terminal cursor) are where bugs live, and E2E/integration often miss them by only hitting the happy path.
+</details>
+
+<details>
+<summary>4. Why is coverage not the goal of unit tests?</summary>
+The goal is verifying behavior, especially edge cases, deterministically and fast. Coverage measures what code ran, not what was verified.
+</details>
+
 ## Quiz
 
 <details>

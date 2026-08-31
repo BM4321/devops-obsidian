@@ -123,6 +123,69 @@ A chat app uses **JWT for the API** (stateless, scales across many API servers) 
 ## Case Study
 A chat app stored passwords as unsalted SHA-256. A DB leak exposed all hashes, and attackers cracked most of them with rainbow tables. Remediation: (1) migrated to bcrypt with per-user salts, (2) forced password reset for all users, (3) added MFA for admins, (4) added login rate limiting. The lesson: hashing choice is a security boundary, not an implementation detail.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is the difference between authentication and authorization, and why must passwords use a slow, salted hash?" Then explain the tradeoff between session-based and token-based (JWT) auth.
+
+## Common Wrong Mental Models
+- **Wrong:** "Authentication and authorization are the same."
+  **Correct:** Authentication proves *who you are*; authorization proves *what you may do*. AuthN comes first, then authZ on each resource.
+- **Wrong:** "A fast hash like SHA-256 is fine for passwords."
+  **Correct:** Fast hashes let attackers brute-force millions of guesses/sec and are vulnerable to rainbow tables. Use a slow, salted hash (bcrypt/argon2) so each guess is expensive and unique per user.
+- **Wrong:** "JWT is always better than sessions."
+  **Correct:** JWTs are stateless (scale well) but hard to revoke; sessions are revocable but need server-side state. Choose by your revocation and scaling needs.
+- **Wrong:** "Hashing choice is an implementation detail."
+  **Correct:** It's a security boundary. A bad hash choice turns a DB leak into a mass account compromise.
+
+## Scenarios
+
+### Scenario 1: "A DB leak exposed all password hashes"
+**Situation:** Passwords were stored as unsalted SHA-256; attackers cracked most.
+
+**Reasoning:** Fast, unsalted hashes are brute-forceable and rainbow-table vulnerable.
+
+**What you'd do:** Migrate to bcrypt/argon2 with per-user salts, force password reset, add MFA for admins, and add login rate limiting. See the Case Study above.
+
+### Scenario 2: "I need to revoke a user's access immediately"
+**Situation:** A token/session must be revoked.
+
+**Reasoning:** Sessions are revocable (delete server-side); JWTs are stateless and hard to revoke (you'd need a denylist or short expiry).
+
+**What you'd do:** If revocation matters, use sessions or short-lived JWTs with a refresh/revocation mechanism. See the Senior Challenge above.
+
+### Scenario 3: "I need to scale auth horizontally"
+**Situation:** Auth must scale across many nodes.
+
+**Reasoning:** Stateless JWTs scale easily (no shared session store); sessions need a shared store (Redis/DB).
+
+**What you'd do:** Choose based on your revocation needs and scaling model. See [[Sessions]] and [[JWT]].
+
+## Progressive Exercises
+1. **Beginner:** Implement password hashing with bcrypt (hash + verify).
+2. **Intermediate:** Implement a login flow with a session or JWT; verify authN vs authZ.
+3. **Advanced:** Reproduce the unsalted-hash failure and migrate to salted slow hashing.
+4. **Engineering:** Design the full auth flow for a chat app (email/password + MFA, OAuth, mobile + web) — session vs JWT, token lifetime/refresh, revocation, and leaked-token handling.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why is a salted, slow hash required for passwords instead of a fast hash like SHA-256?</summary>
+Fast hashes let attackers brute-force millions of guesses/sec and are vulnerable to rainbow tables. A slow, salted hash makes each guess expensive and unique per user, so cracking is impractical even if the DB leaks.
+</details>
+
+<details>
+<summary>2. What's the difference between authentication and authorization?</summary>
+Authentication proves who you are; authorization proves what you may do. AuthN comes first, then authZ is checked on each resource.
+</details>
+
+<details>
+<summary>3. What's the tradeoff between sessions and JWTs?</summary>
+Sessions are revocable but need server-side state (shared store to scale). JWTs are stateless (scale easily) but hard to revoke. Choose by revocation needs and scaling model.
+</details>
+
+<details>
+<summary>4. Why is hashing choice a security boundary?</summary>
+A bad hash choice (fast, unsalted) turns a DB leak into a mass account compromise. A slow, salted hash makes the leak much less damaging.
+</details>
+
 ## Quiz
 <details>
 <summary>Why is a salted, slow hash (bcrypt/argon2) required for passwords instead of a fast hash like SHA-256?</summary>

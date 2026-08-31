@@ -174,6 +174,75 @@ sequenceDiagram
 
 Cloudflare famously runs authoritative DNS as a global anycast service: your query to Cloudflare's authoritative NS is answered by a server near you. DNS resolution of a popular site may be served from cache by the recursive resolver in under 1ms, which is why "DNS propagation" is the classic source of "why isn't my change live yet?" — the answer is almost always TTL. Knowing TTL is the difference between "flip DNS and wait" and "drop TTL to 30 seconds, flip, then raise it back."
 
+## Explain It Yourself
+> Without looking at the note, explain: "How does a recursive resolver turn `www.example.com` into an IP address, walking the delegation tree?" Then explain what TTL is and why it causes 'DNS propagation' delays.
+
+## Common Wrong Mental Models
+- **Wrong:** "DNS is a single central database."
+  **Correct:** DNS is a *distributed, delegated tree* — root → TLD → authoritative. Each domain owner controls their own records; no single table exists.
+- **Wrong:** "Changing a DNS record takes effect instantly everywhere."
+  **Correct:** Intermediate resolvers cache answers until the **TTL** expires. Lowering TTL *before* a change shortens the propagation window.
+- **Wrong:** "DNS is just for humans; it's not important operationally."
+  **Correct:** DNS is the first thing checked on any network issue, a load-distribution mechanism, and an attack surface (cache poisoning, rebinding, typosquatting).
+- **Wrong:** "DNS can be used for load balancing or security."
+  **Correct:** DNS round-robin is disrupted by caching and isn't a real load balancer; DNS is not identity/security — use TLS.
+
+## Scenarios
+
+### Scenario 1: "I changed the IP but the site still resolves the old one"
+**Situation:** You updated an A record; clients still hit the old IP.
+
+**Reasoning:** Resolvers cache the old answer until its TTL expires. The change isn't "propagating" — it's waiting out caches.
+
+**What you'd do:** Before the change, lower the TTL (e.g., to 30s), wait for it to take effect, make the change, then raise TTL back. This is the standard "fast DNS flip" technique.
+
+### Scenario 2: "The site is down but ping to the IP works"
+**Situation:** `ping <ip>` works but the domain doesn't resolve.
+
+**Reasoning:** The problem is at the DNS layer, not the server. Check whether the name resolves at all (`dig`/`nslookup`), whether the authoritative server is up, and whether a record is missing.
+
+**What you'd do:**
+```bash
+dig example.com            # query the resolver
+dig @8.8.8.8 example.com   # bypass local resolver
+dig example.com @<authoritative-ns>   # query authoritative directly
+```
+This isolates whether the issue is local cache, the resolver, or the authoritative server.
+
+### Scenario 3: "I want to point my domain at a CDN"
+**Situation:** You want a CDN to serve your site.
+
+**Reasoning:** Use a **CNAME** pointing your hostname to the CDN's edge hostname (e.g., `www.example.com CNAME example.cdn.net`). The CDN's anycast DNS answers with a nearby edge IP.
+
+**What you'd do:** Create the CNAME record; the CDN handles the rest. This is how CDNs ([[CDN]]) are reached.
+
+## Progressive Exercises
+1. **Beginner:** Use `dig example.com` and identify the answer, TTL, and which resolver answered.
+2. **Intermediate:** Trace the full delegation: `dig +trace example.com` and observe root → TLD → authoritative.
+3. **Advanced:** Set up a local DNS record (or use a test domain) and observe how lowering TTL changes propagation timing.
+4. **Engineering:** Design a DNS strategy for a service that needs to fail over between two IPs with minimal downtime — including TTL management.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why does lowering TTL before a DNS change help, and what's the risk of a very low TTL?</summary>
+Lowering TTL makes caches expire sooner, so the new record propagates faster. Risk: a very low TTL means more queries hit authoritative servers (more load) and less caching benefit.
+</details>
+
+<details>
+<summary>2. A domain resolves on your laptop but not on a colleague's. What's the likely cause?</summary>
+Different resolvers/caches with different TTL states. One resolver may have cached the old answer while the other got the new one. Wait for TTL or query the authoritative server directly to confirm the true record.
+</details>
+
+<details>
+<summary>3. Why is DNS a distributed tree rather than one central table?</summary>
+Scale (a central table can't handle millions of changing names) and decentralization (each domain owner must control their own records). Delegation distributes both load and authority.
+</details>
+
+<details>
+<summary>4. Why shouldn't you rely on DNS round-robin as your load balancer?</summary>
+Clients and intermediate caches disrupt even distribution — a client may cache one IP and hammer it. Real load balancers (L4/L7) distribute per-connection with health checks.
+</details>
+
 ## Quiz
 
 <details>

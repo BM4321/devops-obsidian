@@ -86,7 +86,7 @@ Switching branches with uncommitted changes:
 
 - Git **refuses** to switch if it would *overwrite* uncommitted changes (to avoid losing your work): `error: Your local changes to the following files would be overwritten by checkout`.
 - **Safe options:**
-  - `git stash` to save the work temporarily, switch, then `git stash pop` to restore (see [[Advanced/Git Stash and Worktrees]]).
+  - `git stash` to save the work temporarily, switch, then `git stash pop` to restore (see [[Advanced/Stash and Worktrees]]).
   - Commit first.
   - `git switch -f` to discard (dangerous — loses uncommitted work).
 

@@ -187,6 +187,69 @@ Only the *boundary* (DB) is real; the test process itself is local, so it's fast
 
 **The ordering bug that mocks couldn't catch.** A chat app's `GET /messages` returned messages in *roughly* the right order for months — until a user with a large backlog saw messages appear out of chronological order. The unit tests mocked the store as a Python list that happened to be pre-sorted, so ordering "passed." The real bug: the SQL `ORDER BY created_at` was fine, but `created_at` was a string column and the migration added *row without a populated timestamp*, so ordering wasn't applied. A single integration test — `test_list_orders_by_created_at_ascending` against real Postgres — caught it the moment it ran. Lesson: **unit tests on mocks can't validate the DB's ordering guarantee; only a real DB integration test can.** Once the store's ordering contract was asserted at the integration layer, the regression became impossible to ship silently.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What makes a test an integration test, and why can't unit tests on mocks validate a DB's ordering guarantee?" Then explain what Testcontainers is and why it's useful.
+
+## Common Wrong Mental Models
+- **Wrong:** "Unit tests with mocks are enough."
+  **Correct:** Unit tests mock the seam, so they can't validate real integration (e.g., a DB's ordering guarantee). Only a real-DB integration test can.
+- **Wrong:** "An integration test is just a bigger unit test."
+  **Correct:** It exercises units together against at least one real external dependency (real DB, real API, real queue) — verifying the seams, not mocking them.
+- **Wrong:** "Integration tests are optional if unit coverage is high."
+  **Correct:** Unit tests can't catch seam/ordering/DB bugs. Integration tests are where those regressions are caught.
+- **Wrong:** "Integration tests are too slow to run in CI."
+  **Correct:** With Testcontainers (real disposable containers) they run locally and in CI, catching env-specific bugs that mocks miss.
+
+## Scenarios
+
+### Scenario 1: "Messages appear out of order in production"
+**Situation:** A DB ordering bug that mocks couldn't catch.
+
+**Reasoning:** Unit tests mocked the store as a pre-sorted list; the real bug was in the DB (string column, missing timestamp).
+
+**What you'd do:** Add an integration test against real Postgres asserting the ordering contract. See the Case Study above.
+
+### Scenario 2: "The app works locally but fails in CI"
+**Situation:** Env-specific behavior.
+
+**Reasoning:** Tests used a fake/mock that differs from the real dependency.
+
+**What you'd do:** Use Testcontainers to run a real dependency everywhere (locally and CI).
+
+### Scenario 3: "A seam bug ships"
+**Situation:** A service boundary bug.
+
+**Reasoning:** No integration test at the seam.
+
+**What you'd do:** Add integration tests for the seams (DB, API, queue).
+
+## Progressive Exercises
+1. **Beginner:** Explain what makes a test an integration test.
+2. **Intermediate:** Write an integration test against real Postgres asserting an ordering contract.
+3. **Advanced:** Set up Testcontainers so integration tests run in CI.
+4. **Engineering:** Design the integration test suite for a chat app's seams (DB ordering, API, queue).
+
+## Reasoning Quiz
+<details>
+<summary>1. What makes a test an integration test?</summary>
+It exercises units together against at least one real external dependency (a real database, real API, real queue) — verifying the seams — rather than mocking them.
+</details>
+
+<details>
+<summary>2. What is Testcontainers and why use it?</summary>
+A library that starts a real, disposable Docker container (e.g., Postgres) for tests, wired to the app's real migrations. It makes integration tests use a real dependency everywhere, locally and in CI, so env-specifics don't break it.
+</details>
+
+<details>
+<summary>3. Why can't unit tests on mocks validate a DB's ordering guarantee?</summary>
+Mocks are pre-sorted fakes; they don't exercise the real DB's ordering behavior. Only a real-DB integration test can validate the actual ordering contract.
+</details>
+
+<details>
+<summary>4. Why are integration tests where seam/DB regressions are caught?</summary>
+Unit tests mock the seam, so they can't see real integration behavior. Integration tests exercise the real dependency and catch ordering, schema, and boundary bugs.
+</details>
+
 ## Quiz
 
 <details>

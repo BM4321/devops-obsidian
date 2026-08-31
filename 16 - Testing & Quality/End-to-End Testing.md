@@ -182,6 +182,69 @@ E2E crosses every layer — the *only* test that does.
 
 **The WebSocket handshake bug.** A chat app worked perfectly in local unit/integration/API tests — every component was green. In production, users saw messages arrive in history but **never appear live**, and a second message sent from the same tab overwrote the first. Root cause: the browser client never completed the real WebSocket handshake (a CORS header / subprotocol mismatch), so it only ever *polled* the REST API — and the poll raced with an in-memory cache. None of the lower layers caught it: they tested REST, not the realtime handshake. One E2E test — "Alice sends, Bob's *browser* shows it live over WebSocket, no reload" — was the only test that would have caught it, because it's the only test that uses a real WS client. Lesson: **for real-time systems, the E2E journey that spans the WS handshake is indispensable** — it's the exact failure mode below the layers' reach.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What makes a test E2E, and why is it the most expensive test?" Then explain why a real-time system needs an E2E journey that spans the WebSocket handshake.
+
+## Common Wrong Mental Models
+- **Wrong:** "E2E is just a bigger integration test."
+  **Correct:** E2E runs a full user journey through the entire real running system (UI, backend, DB, realtime), asserting what the user experiences — not individual components or seams.
+- **Wrong:** "If unit/integration/API tests pass, the app works."
+  **Correct:** They test components and seams, not the full journey. A real-time handshake bug (CORS/subprotocol) can pass all lower layers and only fail E2E.
+- **Wrong:** "E2E should cover everything."
+  **Correct:** E2E is 10–100× slower and flakier. It belongs at the top, thinnest tier: few decisive journeys, run on release, not every commit.
+- **Wrong:** "E2E is optional if lower layers are green."
+  **Correct:** For real-time systems, the E2E journey spanning the WS handshake is indispensable — it's the exact failure mode below the layers' reach.
+
+## Scenarios
+
+### Scenario 1: "Messages never appear live in production"
+**Situation:** All lower-layer tests pass, but users don't see messages live.
+
+**Reasoning:** The browser never completed the real WebSocket handshake (CORS/subprotocol mismatch); it only polled REST.
+
+**What you'd do:** Add an E2E test — "Alice sends, Bob's browser shows it live over WebSocket, no reload." See the Case Study above.
+
+### Scenario 2: "The E2E suite is too slow for every commit"
+**Situation:** E2E takes too long.
+
+**Reasoning:** Too many E2E tests, or run too often.
+
+**What you'd do:** Keep a few decisive journeys, run on release (or nightly), not every commit. See the Quiz above.
+
+### Scenario 3: "An E2E failure doesn't say which component broke"
+**Situation:** A full-journey test fails with no clue.
+
+**Reasoning:** E2E spans the whole stack.
+
+**What you'd do:** Use E2E for the journey; use unit/integration tests to localize failures at the seams.
+
+## Progressive Exercises
+1. **Beginner:** Explain what makes a test E2E.
+2. **Intermediate:** Write an E2E journey for a chat app (send → receive live).
+3. **Advanced:** Reproduce the WS-handshake bug and show why only E2E catches it.
+4. **Engineering:** Design the E2E strategy for a chat app: few decisive journeys, run on release.
+
+## Reasoning Quiz
+<details>
+<summary>1. What makes a test E2E (vs API/integration)?</summary>
+It runs a full user journey through the entire real running system — UI, backend, DB, realtime — asserting what the user experiences, not individual components.
+</details>
+
+<details>
+<summary>2. Why is E2E the most expensive test, and where does it belong in the pyramid?</summary>
+Real full system, real client, cleanup, brittleness — it's 10–100× slower than unit tests and flakier. It belongs at the top, thinnest tier: few decisive journeys, run on release, not every commit.
+</details>
+
+<details>
+<summary>3. Why can a real-time system pass all lower-layer tests and still be broken?</summary>
+Lower layers test REST and components, not the real WebSocket handshake. A CORS/subprotocol mismatch can pass them and only fail an E2E journey that uses a real WS client.
+</details>
+
+<details>
+<summary>4. Why is E2E indispensable for real-time systems?</summary>
+The E2E journey spanning the WS handshake is the only test that uses a real WS client — it catches the exact failure mode below the layers' reach.
+</details>
+
 ## Quiz
 
 <details>

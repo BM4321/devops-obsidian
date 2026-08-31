@@ -243,6 +243,69 @@ flowchart TB
 ## Case Study
 The chat app runs Nginx as the front door on a VPS. It terminates TLS (Let's Encrypt), serves the Flutter web build as static files, proxies `/api/` to the FastAPI container, and upgrades `/ws/` to WebSocket for real-time messaging. It sets `X-Forwarded-For` so the API sees real client IPs for rate limiting, and enables gzip for JSON responses. During a blue/green deploy, Nginx's `upstream` is switched from the old to the new API container, giving zero-downtime releases.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is a reverse proxy, and what does Nginx do in front of backend servers?" Then explain why `X-Forwarded-For` and `X-Forwarded-Proto` matter.
+
+## Common Wrong Mental Models
+- **Wrong:** "Nginx is just a web server."
+  **Correct:** Nginx is also a **reverse proxy**, load balancer, TLS terminator, and static file server. In front of backends, it forwards requests, hides the backends, and terminates TLS.
+- **Wrong:** "The backend sees the real client IP automatically."
+  **Correct:** The backend only sees Nginx's IP. `X-Forwarded-For` carries the real client IP; without it, the app can't log real IPs or rate-limit correctly.
+- **Wrong:** "A reverse proxy and a load balancer are the same thing."
+  **Correct:** A reverse proxy forwards requests to backends (and can do much more); a load balancer specifically distributes traffic across multiple backends. Nginx can be both.
+- **Wrong:** "WebSockets work through a proxy automatically."
+  **Correct:** The proxy must forward the `Upgrade`/`Connection` headers and not buffer the response, or WebSockets break.
+
+## Scenarios
+
+### Scenario 1: "The app logs the proxy's IP, not the client's"
+**Situation:** All requests show the same IP.
+
+**Reasoning:** The backend sees Nginx's IP; `X-Forwarded-For` isn't set/trusted.
+
+**What you'd do:** Set `X-Forwarded-For` (and `X-Forwarded-Proto`) in the proxy and trust it in the app. See the Quiz above.
+
+### Scenario 2: "WebSockets fail through the proxy"
+**Situation:** Real-time connections break behind Nginx.
+
+**Reasoning:** The proxy isn't forwarding the `Upgrade` headers or is buffering.
+
+**What you'd do:** Configure the proxy to forward `Upgrade`/`Connection` and disable response buffering for the `/ws/` path.
+
+### Scenario 3: "I need zero-downtime deploys"
+**Situation:** Deploys cause downtime.
+
+**Reasoning:** The proxy points at a single backend.
+
+**What you'd do:** Use an `upstream` block and switch it between old/new API containers (blue/green) for zero-downtime releases. See the Case Study above.
+
+## Progressive Exercises
+1. **Beginner:** Set up Nginx as a reverse proxy in front of a simple app.
+2. **Intermediate:** Add TLS termination and `X-Forwarded-For`/`X-Forwarded-Proto`.
+3. **Advanced:** Configure WebSocket proxying and a blue/green upstream switch.
+4. **Engineering:** Design the Nginx setup for a chat app: TLS, static files, `/api/` proxy, `/ws/` upgrade, and zero-downtime deploys.
+
+## Reasoning Quiz
+<details>
+<summary>1. What is a reverse proxy, and what does Nginx do in front of backends?</summary>
+It sits in front of backend servers and forwards client requests to them, hiding the backends. Nginx terminates TLS, routes by URL path, load-balances, and serves static files — the client only talks to Nginx.
+</details>
+
+<details>
+<summary>2. Why do X-Forwarded-For and X-Forwarded-Proto matter?</summary>
+The backend only sees Nginx's IP. X-Forwarded-For carries the real client IP; X-Forwarded-Proto tells the backend if the original request was HTTP or HTTPS. Without them, the app can't log real IPs, build correct redirects, or know if the connection was secure.
+</details>
+
+<details>
+<summary>3. Why do WebSockets need special proxy handling?</summary>
+The proxy must forward the Upgrade/Connection headers and not buffer the response, or the WebSocket handshake/stream breaks.
+</details>
+
+<details>
+<summary>4. How does Nginx enable zero-downtime deploys?</summary>
+Via an upstream block — switch it from the old to the new API container (blue/green) so traffic moves without downtime.
+</details>
+
 ## Quiz
 <details>
 <summary>Answer</summary>

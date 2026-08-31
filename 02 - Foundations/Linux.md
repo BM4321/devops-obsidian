@@ -108,7 +108,7 @@ Read these proactively so failure doesn't catch you cold.
 
 1. **Read actively.** After each note, answer its **Explain It Yourself** prompt from memory and write it down.
 2. **Do it, don't just read it.** Run every command in a VM or your lab machine. Break things in a sandbox and fix them.
-3. **Connect to the curriculum.** Linux is the substrate for [[Docker]], [[Nginx]], [[Systemd]], and every deployment stage. Your [[Git]] history runs on a Linux filesystem; your server processes are Linux processes. See the graph view for context.
+3. **Connect to the curriculum.** Linux is the substrate for [[Docker]], [[Nginx]], and every deployment stage. Your [[Git]] history runs on a Linux filesystem; your server processes are Linux processes. See the graph view for context.
 
 ---
 
@@ -126,7 +126,7 @@ Read these proactively so failure doesn't catch you cold.
 ## Related Concepts
 - [[Command Line]] — the shell interface into Linux.
 - [[Docker]] — containers are Linux processes with isolated namespaces/cgroups.
-- [[Nginx]] · [[Systemd]] — Linux services you'll operate.
+- [[Nginx]] · [[Linux/Services/Systemd]] — Linux services you'll operate.
 - [[Git]] — runs on the Linux filesystem and process model.
 
 ---

@@ -211,6 +211,69 @@ flowchart LR
 
 YouTube and Netflix stream video over HTTP (TCP). To smooth over head-of-line blocking and restart, they chunk the stream and rely on TCP's reliability; for live/low-latency they may switch to QUIC (UDP-based) which is why HTTP/3 runs over **QUIC over UDP** instead of TCP. The architecture decision — TCP (correct, ordered) vs UDP (fast, unordered) vs QUIC (fast AND reliable with TLS built in) — is central to modern system design. Understanding TCP's slow start and congestion window is exactly what explains "the first request is slow, then it's fast" (caches warm, cwnd grows).
 
+## Explain It Yourself
+> Without looking at the note, explain: "How does TCP turn an unreliable, unordered packet network into a reliable, ordered byte stream?" Cover the handshake, sequence numbers, ACKs, retransmission, and the two windows (flow + congestion).
+
+## Common Wrong Mental Models
+- **Wrong:** "TCP guarantees delivery."
+  **Correct:** TCP guarantees *ordered, reliable delivery of the bytes it accepts* — but it can't deliver if the network is down. It detects loss and retransmits, but a dead path means the connection eventually fails (timeout/reset).
+- **Wrong:** "TCP is a connectionless protocol."
+  **Correct:** TCP is *connection-oriented* — it establishes state (sequence numbers, windows) via the handshake before data flows, and tears it down after.
+- **Wrong:** "The handshake is just a formality."
+  **Correct:** It synchronizes sequence numbers in both directions, which is what lets each side detect loss, duplication, and reordering. It costs a full round-trip.
+- **Wrong:** "Flow control and congestion control are the same."
+  **Correct:** Flow control protects a slow *receiver* (receive window); congestion control protects the *network* (congestion window). Both cap in-flight data but for different reasons.
+
+## Scenarios
+
+### Scenario 1: "The first request is slow, then everything is fast"
+**Situation:** A client's first request to a server is slow, but subsequent ones are fast.
+
+**Reasoning:** This is TCP **slow start** — the congestion window (cwnd) starts small and doubles each RTT until it hits ssthresh, then grows linearly. The first request pays the ramp-up; once cwnd is large, throughput is high. It's not the server being slow.
+
+**What you'd do:** Recognize this as normal TCP behavior. For many small requests, connection reuse (keep-alive) avoids re-paying the handshake + slow start each time.
+
+### Scenario 2: "A connection hangs and never completes"
+**Situation:** A client connects but the request never completes; no error.
+
+**Reasoning:** TCP retransmits lost segments and waits for ACKs. If the path is silently dropping packets (or a firewall drops), TCP keeps retrying with backoff until it times out. The connection appears "stuck."
+
+**What you'd do:** Check for packet loss (`ping` loss %, `ss` retransmits), firewalls dropping packets (see [[Firewalls]]), and set appropriate timeouts at the application layer rather than waiting forever.
+
+### Scenario 3: "Why does my app need keep-alive / connection pooling?"
+**Situation:** An app opens a new TCP connection per request and is slow.
+
+**Reasoning:** Each connection pays the 3-way handshake (1 RTT) plus slow start. Reusing connections (keep-alive, connection pools) amortizes that cost across many requests.
+
+**What you'd do:** Use HTTP keep-alive (default in HTTP/1.1) and connection pooling in your client. This is why databases and HTTP clients pool connections.
+
+## Progressive Exercises
+1. **Beginner:** Use `curl -v` and observe the TCP handshake in the verbose output; identify the SYN/SYN-ACK/ACK.
+2. **Intermediate:** Use `ss -tn` to see established connections and their state; identify a connection in `SYN_SENT` (handshake stuck) vs `ESTABLISHED`.
+3. **Advanced:** Use `tcpdump`/`wireshark` to capture a TCP session and observe sequence numbers, ACKs, and retransmissions.
+4. **Engineering:** Explain why a video streaming service might choose QUIC (UDP) over TCP, and when TCP is still the right choice.
+
+## Reasoning Quiz
+<details>
+<summary>1. A TCP segment is lost. What happens, and how does the sender know?</summary>
+The receiver doesn't ACK it (or sends a duplicate ACK). The sender detects this via timeout or duplicate ACKs and retransmits. Sequence numbers let the receiver detect and discard duplicates.
+</details>
+
+<details>
+<summary>2. Why does TCP slow start make the first request slow but later ones fast?</summary>
+cwnd starts small and doubles per RTT (slow start) until ssthresh, then grows linearly. The first request ramps up; once cwnd is large, throughput is high. Reusing connections avoids re-paying this.
+</details>
+
+<details>
+<summary>3. What's the difference between flow control and congestion control?</summary>
+Flow control: receive window protects a slow receiver. Congestion control: congestion window protects the network from overload. Both limit in-flight data.
+</details>
+
+<details>
+<summary>4. Why does TCP guarantee ordered delivery but not 'delivery no matter what'?</summary>
+TCP reorders and retransmits to deliver bytes in order, but if the network path is down, it can't deliver — it eventually times out and fails the connection. Reliability is within a working path, not against total network failure.
+</details>
+
 ## Quiz
 
 <details>

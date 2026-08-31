@@ -186,6 +186,69 @@ The strategy makes **feedback time** the scheduling mechanism: what catches bugs
 
 For a testing-strategy cautionary tale: **a fintech payment core** whose team prided itself on "99% coverage" yet kept breaking. The coverage was all unit tests re-asserting what mocks returned (implementation tests); the *actual* payment state machine and the DB integration — the risky parts — had no meaningful tests. Adding a proper risk-weighted allocation (real integration tests for the state machine, contract tests for the payment API) cut regressions drastically *while reducing* total suite time, because the churny fake-unit tests were deleted. That's the entire payoff of a strategy: **same or less effort, targeted at risk**.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is the core job of a testing strategy, and why are tests not free?" Then explain why '99% coverage' can still leave the risky parts untested.
+
+## Common Wrong Mental Models
+- **Wrong:** "More tests / higher coverage is always better."
+  **Correct:** Tests are not free — writing, CI time, and especially **maintenance** cost. A strategy allocates a finite budget proportional to risk × change likelihood, not uniformly.
+- **Wrong:** "Coverage measures test quality."
+  **Correct:** Coverage measures *what code ran*, not *what was verified*. Tests that re-assert what mocks return (implementation tests) inflate coverage without catching real bugs.
+- **Wrong:** "All tests belong at one layer."
+  **Correct:** Choose the right layer for each failure mode — unit for logic, integration for seams, contract for API compatibility, E2E for critical flows. Uniform testing wastes effort.
+- **Wrong:** "A testing strategy is just 'write tests'."
+  **Correct:** It's allocating effort to the riskiest, most-likely-to-change parts — same or less effort, targeted at risk.
+
+## Scenarios
+
+### Scenario 1: "99% coverage but the app keeps breaking"
+**Situation:** A payment core with high coverage still has regressions.
+
+**Reasoning:** The coverage is implementation tests re-asserting mocks; the risky parts (state machine, DB integration) are untested.
+
+**What you'd do:** Re-allocate to risk: real integration tests for the state machine, contract tests for the API. See the Case Study above.
+
+### Scenario 2: "A refactor breaks hundreds of tests"
+**Situation:** Every change breaks many tests.
+
+**Reasoning:** Tests are coupled to implementation (mocks, internals), not behavior.
+
+**What you'd do:** Test behavior, not implementation; reduce brittle tests. See [[Unit Testing]].
+
+### Scenario 3: "The suite is too slow to run in CI"
+**Situation:** CI takes too long.
+
+**Reasoning:** Too many slow E2E tests, or tests at the wrong layer.
+
+**What you'd do:** Move most coverage to fast unit/integration tests; keep a few E2E for critical flows. See [[Test Pyramid]].
+
+## Progressive Exercises
+1. **Beginner:** Explain the core job of a testing strategy.
+2. **Intermediate:** For a chat app, allocate tests to layers by risk (message send, auth, presence).
+3. **Advanced:** Identify implementation tests that inflate coverage and replace them with behavior tests.
+4. **Engineering:** Design the testing strategy for a chat app: risk-weighted allocation, right layer per failure mode, and CI integration.
+
+## Reasoning Quiz
+<details>
+<summary>1. What is the core job of a testing strategy?</summary>
+To allocate a finite testing budget proportional to risk × change likelihood, choosing the right layer for each failure mode, instead of testing everything uniformly.
+</details>
+
+<details>
+<summary>2. Why are tests not free, and which cost is often the largest?</summary>
+Writing, CI time, and — most expensively — maintenance when code changes. Every refactor that breaks tests is maintenance cost.
+</details>
+
+<details>
+<summary>3. Why can '99% coverage' still leave risky parts untested?</summary>
+Coverage measures what code ran, not what was verified. Implementation tests that re-assert mocks inflate coverage without catching real bugs in the risky parts (state machines, DB integration).
+</details>
+
+<details>
+<summary>4. What's the payoff of a good testing strategy?</summary>
+Same or less effort, targeted at risk — you delete churny low-value tests and add real tests where regressions actually live.
+</details>
+
 ## Quiz
 
 <details>

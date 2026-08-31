@@ -7,59 +7,31 @@ status: learning
 prerequisites:
   - "[[Command Line]]"
 related:
+  - "[[Linux]]"
   - "[[Command Line]]"
 tags:
   - concept
+  - linux
 ---
 
 # Linux Basics
 
-## Definition
-Understanding the Linux operating system as a production platform: the filesystem hierarchy, processes, permissions, users, services (systemd), and package management. The substrate for all servers.
+> [!abstract] Pointer note
+> The full Linux curriculum now lives in the **Linux section** — [[Linux]] (hub) → [[Linux/Fundamentals/What is Linux]] → [[Linux/Processes/Processes and Scheduling]] → [[Linux/Filesystem/Filesystem Hierarchy]] → [[Linux/Users and Permissions/Permissions]] → [[Linux/Services/Systemd]] → [[Linux/Networking/Networking Basics]].
 
-## Why It Exists
-Nearly all backend infrastructure runs on Linux. You cannot debug or deploy what you cannot understand. Server administration is Linux administration.
+This note exists so older links keep resolving. For the complete, deep treatment of Linux as a production platform, go to the **[[Linux]]** hub and work through the section in order.
 
-## Mental Model
-Linux is layers: hardware → kernel (processes, memory, devices) → userspace (the programs, shell, filesystem you touch). Everything on disk is a file; everything running is a process.
+## Quick Orientation (the mental model)
+- Linux = **kernel** (hardware + syscalls) + **userspace** (tools, daemons, shell).
+- **Everything on disk is a file**; **everything running is a process**.
+- Security = **permissions** + **privilege separation** (least privilege, `sudo`).
+- Services = **systemd** units, managed with `systemctl`/`journalctl`.
+- Networking = **interfaces**, **sockets**, `ss`, `ip`.
 
-## How It Works
-- **Filesystem hierarchy:** `/etc` (config), `/var` (logs/data), `/home`, `/bin`, `/usr`.
-- **Permissions:** `r/w/x` per owner/group/other. `chmod` and `chown`.
-- **Processes:** every running program; `ps`, `top`, `kill`. Daemons run in background (systemd services).
-- **Package manager:** apt/yum/dnf to install software.
-- **Logs:** usually `/var/log/`.
-
-## Example
-```bash
-systemctl status nginx        # service status
-journalctl -u nginx -f        # follow service logs
-ps aux | grep python          # find a process
-chmod 600 ~/.ssh/id_rsa       # secure a key
-tail -f /var/log/nginx/error.log
-```
-
-## Common Mistakes
-- Running everything as root.
-- `chmod 777` everywhere instead of least privilege.
-- Editing configs without backups or `systemctl reload`.
-
-## When To Use
-Foundational for every deployment stage from [[DevOps]] onward.
-
-## Related Concepts
-[[Command Line]] · [[Docker]] · [[Nginx]]
-
-## Quiz
-<details>
-<summary>Why should a production process run under an unprivileged user?</summary>
-Least privilege: if the process is compromised, the attacker's blast radius is limited to that user's permissions rather than the whole machine.
-</details>
-
----
-> [!info] Review
-> Practice inside a VM or the lab.
+## See Also
+- Hub: [[Linux]] — start here.
+- [[Command Line]] · [[Docker]] · [[Nginx]] · [[SSH]]
 
 ---
 > [!info] Next
-> [[Command Line]] · Back to [[Software Architecture Roadmap]]
+> Start the section at [[Linux]] · Back to [[Software Architecture Roadmap]]

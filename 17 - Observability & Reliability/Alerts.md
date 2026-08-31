@@ -163,6 +163,69 @@ The chat app's on-call was miserable: every instance CPU peak and DB query-lengt
 
 Pager volume dropped 90%, and when a page *did* fire, engineers took it seriously — the real outage was handled calmly because alert fatigue had been eliminated. The lesson: **an alert must be a rare, actionable, SLO-coupled decision — not a notification every time a number wiggles.**
 
+## Explain It Yourself
+> Without looking at the note, explain: "What's the difference between a page and a ticket, and when do you use each?" Then explain why alerts should be based on error-budget burn rather than a raw metric threshold.
+
+## Common Wrong Mental Models
+- **Wrong:** "Every anomaly should page someone."
+  **Correct:** Alerting everything depletes on-call attention (alert fatigue). A page must be a rare, actionable, SLO-coupled decision — not a notification every time a number wiggles.
+- **Wrong:** "A raw metric threshold is a good alert."
+  **Correct:** A raw threshold (e.g., p95 > 200ms) fires on transient, non-user-visible blips, creating fatigue and ignoring what matters (the user experience). Error-budget burn reflects whether the SLO is at risk.
+- **Wrong:** "Pages and tickets are interchangeable."
+  **Correct:** A page interrupts a human immediately (user-visible degradation, burning budget). A ticket goes to a queue and is handled in normal hours (disk warnings, single failed jobs). Ticket the rest so pages stay meaningful.
+- **Wrong:** "More alerts = more reliable."
+  **Correct:** Fewer, meaningful alerts are more reliable — engineers take them seriously and respond calmly.
+
+## Scenarios
+
+### Scenario 1: "Pager volume is overwhelming"
+**Situation:** Engineers are paged constantly and ignore alerts.
+
+**Reasoning:** Alert fatigue — everything pages.
+
+**What you'd do:** Page only on user-visible degradation or burning error budget; ticket the rest. See the Case Study above.
+
+### Scenario 2: "A transient blip pages someone at 3am"
+**Situation:** A raw threshold fires on a non-user-visible blip.
+
+**Reasoning:** The alert isn't SLO-coupled.
+
+**What you'd do:** Alert on error-budget burn, not raw thresholds, so transients that don't threaten the budget don't page.
+
+### Scenario 3: "A real outage is handled calmly"
+**Situation:** A genuine page fires.
+
+**Reasoning:** Alert fatigue was eliminated, so the page is taken seriously.
+
+**What you'd do:** Keep pages rare and meaningful so real outages get calm, focused attention.
+
+## Progressive Exercises
+1. **Beginner:** Explain page vs ticket.
+2. **Intermediate:** Convert a raw-threshold alert to an error-budget-burn alert.
+3. **Advanced:** Set up a burn-rate alert that pages only when the SLO is at risk.
+4. **Engineering:** Design the alerting strategy for a chat app: page on budget burn, ticket the rest.
+
+## Reasoning Quiz
+<details>
+<summary>1. What's the difference between a page and a ticket, and when do you use each?</summary>
+A page (P1/pager) interrupts a human immediately — use it only for a user-visible degradation or a burning error budget that demands action now. A ticket goes to a queue/chat and is handled in normal hours — use it for sustained-but-not-urgent issues, disk warnings, single failed jobs. Alerting everything pages depletes on-call attention; ticket the rest so pages stay meaningful.
+</details>
+
+<details>
+<summary>2. Why should alerts be based on error-budget burn rather than a raw metric threshold?</summary>
+A raw threshold (e.g. p95 > 200ms) fires on transient, non-user-visible blips that don't warrant waking someone — it creates fatigue and ignores the thing that matters (the user experience). Error-budget burn measures whether you're consuming the allowed failure allowance faster than planned; it directly reflects whether the SLO is at risk. So you page on budget burn (real user impact), and ignore any transient that doesn't threaten the budget.
+</details>
+
+<details>
+<summary>3. Why is 'more alerts = more reliable' wrong?</summary>
+Alert fatigue makes engineers ignore pages. Fewer, meaningful, SLO-coupled alerts are more reliable — they're taken seriously and handled calmly.
+</details>
+
+<details>
+<summary>4. What makes an alert 'actionable'?</summary>
+It's rare, tied to the SLO/error budget, and demands a specific action — not a notification every time a number wiggles.
+</details>
+
 ## Quiz
 <details>
 <summary>1. What's the difference between a page and a ticket, and when do you use each?</summary>

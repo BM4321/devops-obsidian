@@ -235,6 +235,69 @@ The chat app's `POST /conversations/{id}/messages` endpoint is the litmus test o
 
 The mobile team could integrate against the OpenAPI doc without talking to the backend team. That is the win.
 
+## Explain It Yourself
+> Without looking at the note, explain: "Why is an API called a contract, and what two obligations does it create?" Then explain why a documented, versioned API is a team multiplier.
+
+## Common Wrong Mental Models
+- **Wrong:** "An API is just the endpoints I expose."
+  **Correct:** An API is a **contract** — a binding agreement between producer and consumers. It creates obligations on both sides, not just a list of routes.
+- **Wrong:** "API design is only about the backend team."
+  **Correct:** A good API is designed for its **consumers** (mobile, web, other services). It's a product with a UX, not an internal implementation detail.
+- **Wrong:** "Breaking changes are fine if I tell the team."
+  **Correct:** Consumers depend on the contract. Breaking changes need **versioning** and a migration path (see [[API Versioning]]).
+- **Wrong:** "Documentation is optional."
+  **Correct:** A documented contract (e.g., OpenAPI) lets consumers integrate without talking to the backend team — a huge multiplier.
+
+## Scenarios
+
+### Scenario 1: "A consumer depends on an internal field"
+**Situation:** A client reads a field that's an implementation detail.
+
+**Reasoning:** The consumer violated the contract (depending on internals), which couples them to your implementation.
+
+**What you'd do:** Document the public contract clearly; don't expose internals; version changes. Consumers should depend only on the documented interface.
+
+### Scenario 2: "I need to change an endpoint's behavior"
+**Situation:** A breaking change is needed.
+
+**Reasoning:** Consumers depend on the current contract.
+
+**What you'd do:** Add a **versioned** endpoint (or additive change) and a migration path, rather than breaking existing consumers. See [[API Versioning]].
+
+### Scenario 3: "The mobile team can't integrate without asking questions"
+**Situation:** Integration requires back-and-forth.
+
+**Reasoning:** The API isn't documented as a contract.
+
+**What you'd do:** Provide an OpenAPI spec so consumers can integrate against the doc independently.
+
+## Progressive Exercises
+1. **Beginner:** Write an OpenAPI spec for a simple resource (users).
+2. **Intermediate:** Design an API contract for a chat app (messages, rooms) with clear semantics.
+3. **Advanced:** Introduce a versioned breaking change and design the migration path.
+4. **Engineering:** Design an API as a product: contract, versioning, error model, pagination, and documentation — for external consumers.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why is an API called a contract, and what two obligations does it create?</summary>
+It's a binding agreement between producer and consumers. The producer owes stability + predictable semantics; consumers owe not to depend on internal implementation details. Both honor the documented interface.
+</details>
+
+<details>
+<summary>2. Why is API design a product concern, not just backend?</summary>
+Because the API is the interface consumers (mobile, web, other services) build against. Its UX — naming, semantics, errors, docs — determines how easily others integrate.
+</details>
+
+<details>
+<summary>3. What's the risk of a consumer depending on an internal field?</summary>
+It couples them to your implementation, so any internal change breaks them. Consumers should depend only on the documented public contract.
+</details>
+
+<details>
+<summary>4. Why does a documented contract multiply a team?</summary>
+Consumers can integrate against the doc (e.g., OpenAPI) without talking to the backend team, enabling parallel work and self-service integration.
+</details>
+
 ## Quiz
 
 <details>

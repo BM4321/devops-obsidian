@@ -200,6 +200,69 @@ The servers share state (who's online, room membership) via **Redis pub/sub**, b
 ## Case Study
 **Chat applications** — the curriculum's recurring through-line — are the canonical WebSocket use case. A chat backend holds one WebSocket per connected user, receives each typed message, persists it, then **publishes** it (Redis pub/sub) so the *other* user's server connection can push it to their browser instantly. Over HTTP this would be relentless polling with seconds of lag; over WebSocket it's a ~tens-of-ms push. Scaling means routing upgraded connections through a WS-aware load balancer, adding heartbeats, and reconnecting clients that drop. This is exactly why WebSockets power chat and why the stage index ([[Web & Network Fundamentals]]) feeds into STAGE 9 real-time work.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What happens during the WebSocket handshake, and how does a WebSocket connection differ from a normal HTTP request/response?" Then explain why heartbeats are necessary and what happens when a connection drops.
+
+## Common Wrong Mental Models
+- **Wrong:** "WebSockets are a replacement for HTTP."
+  **Correct:** WebSockets *start as* an HTTP request (the `Upgrade` handshake) and then switch to a separate frame protocol. HTTP is still used for the handshake and for the rest of the app.
+- **Wrong:** "A WebSocket is a persistent HTTP connection."
+  **Correct:** After the `101 Switching Protocols` handshake, the connection stops being HTTP and becomes a full-duplex, message-based WebSocket frame stream.
+- **Wrong:** "WebSockets guarantee delivery."
+  **Correct:** WebSockets ride on TCP (reliable bytes) but have **no built-in application-level acknowledgment or retry**. If a message is sent and the connection drops, it can be lost. You must build delivery guarantees (acks, retries, idempotency) yourself — see [[Message Delivery]].
+- **Wrong:** "A reverse proxy handles WebSockets automatically."
+  **Correct:** Proxies must explicitly forward the `Upgrade`/`Connection` headers and then tunnel the stream without buffering. Many need special WebSocket support.
+
+## Scenarios
+
+### Scenario 1: "The connection keeps dropping every few minutes"
+**Situation:** A WebSocket disconnects periodically even though the app is fine.
+
+**Reasoning:** Idle connections are silently dropped by NATs and proxies (see [[NAT]]). Without heartbeats, neither side detects the dead peer until it's too late.
+
+**What you'd do:** Send **ping/pong heartbeats** (e.g., every 30s) to keep the mapping alive and detect dead peers. On the client, implement **reconnection** with backoff (see [[Reconnection]]).
+
+### Scenario 2: "A message was sent but the other user never got it"
+**Situation:** A chat message is lost.
+
+**Reasoning:** WebSockets have no built-in ack/retry. The message may have been sent just before a disconnect, or the server crashed before persisting.
+
+**What you'd do:** Add application-level **acknowledgments** and **retries**, persist messages before acknowledging, and use **idempotency** so retries don't duplicate (see [[Message Delivery]], [[Idempotency]]).
+
+### Scenario 3: "WebSockets work locally but not behind the proxy"
+**Situation:** Direct connection works; through the reverse proxy it fails.
+
+**Reasoning:** The proxy isn't forwarding the `Upgrade` headers or is buffering the response.
+
+**What you'd do:** Configure the proxy to support WebSockets (forward `Upgrade`/`Connection`, disable response buffering). See [[Reverse Proxy]].
+
+## Progressive Exercises
+1. **Beginner:** Open a WebSocket to a public echo server and send/receive a message; observe the handshake in the network tab.
+2. **Intermediate:** Build a minimal WebSocket server (e.g., Python `websockets`); verify the handshake and full-duplex messaging.
+3. **Advanced:** Add heartbeats and client reconnection with backoff; simulate a drop and verify recovery.
+4. **Engineering:** Design a multi-node WebSocket chat: how connections are routed, how servers on different nodes message each other's clients (shared bus), and how delivery is guaranteed.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why do WebSockets need application-level delivery guarantees even though TCP is reliable?</summary>
+TCP guarantees ordered bytes, but a WebSocket message can be lost if the connection drops between send and receive, and there's no built-in ack/retry. You must add acks, retries, and idempotency at the app layer.
+</details>
+
+<details>
+<summary>2. What exactly does the 101 Switching Protocols response mean?</summary>
+The server agrees to switch the connection from HTTP to the WebSocket frame protocol. After this, both sides speak WebSocket frames, full-duplex, over the same TCP connection.
+</details>
+
+<details>
+<summary>3. Why do heartbeats matter, and what happens without them?</summary>
+Idle connections are silently dropped by NATs/proxies. Heartbeats keep the mapping alive and let either side detect a dead peer so it can close and reconnect instead of stalling indefinitely.
+</details>
+
+<details>
+<summary>4. Why does scaling WebSockets require more than just more servers?</summary>
+A client's connection is pinned to one server, so you need a WS-aware load balancer with stickiness, and a shared bus (e.g., Redis pub/sub) so a server can push to clients connected to *other* servers. See [[Scaling WebSocket Servers]].
+</details>
+
 ## Quiz
 <details>
 <summary>1. How does a connection become a WebSocket?</summary>

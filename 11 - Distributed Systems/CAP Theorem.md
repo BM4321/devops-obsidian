@@ -150,6 +150,69 @@ sequenceDiagram
 ## Case Study
 The chat app is **AP** on message delivery: during a partition, a user's message is accepted by a region-local replica and becomes visible to that region's users, while another region serves stale state until the partition heals. This maximizes availability (people keep chatting) at the cost of temporary divergence. But the *order* of messages and the *uniqueness* of message IDs must still be handled — CAP's C is about read value, not about ordering or duplication. So the app layers [[Consistency Models]] and [[Idempotency]] on top of an AP base.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What does CAP actually constrain, and why is 'CA' not a real option for a multi-node system?" Then explain why sacrificing C for A doesn't remove the need for idempotency and ordering.
+
+## Common Wrong Mental Models
+- **Wrong:** "CAP says you can only pick two of three, always."
+  **Correct:** CAP constrains behavior **only during a network partition**. When the network is healthy, you can have all three. During a partition you choose C or A; P is effectively mandatory for multi-node systems.
+- **Wrong:** "CA is a valid choice."
+  **Correct:** CA would require the network to never partition — only true for a single node. Once you have more than one machine on a network, P is mandatory, so you choose CP or AP.
+- **Wrong:** "Sacrificing C for A means I don't need consistency safeguards."
+  **Correct:** CAP's C is narrowly about *read value* (linearizable read). It says nothing about ordering or duplicate side effects. AP systems can still duplicate/reorder messages — you still need idempotency and per-key sequencing.
+- **Wrong:** "CAP is about choosing a database."
+  **Correct:** It's about the *system's* behavior under partitions, which you design (not just pick a product). You layer consistency models and idempotency on top of your base choice.
+
+## Scenarios
+
+### Scenario 1: "During a partition, users must keep chatting"
+**Situation:** A partition splits regions; you want availability.
+
+**Reasoning:** Choose **AP** — accept temporary divergence so users keep working.
+
+**What you'd do:** Accept region-local writes that become visible locally, and reconcile when the partition heals. See the Case Study above.
+
+### Scenario 2: "A read must always return the latest write"
+**Situation:** A financial balance must be exact.
+
+**Reasoning:** Choose **CP** — during a partition, refuse to serve stale reads rather than return wrong data.
+
+**What you'd do:** Prefer consistency; the system may be unavailable during a partition rather than inconsistent.
+
+### Scenario 3: "Messages are duplicated after a partition heals"
+**Situation:** AP base causes duplicate messages.
+
+**Reasoning:** CAP's C doesn't cover duplication.
+
+**What you'd do:** Add **idempotency** (dedupe) and per-key sequencing on top of the AP base. See [[Idempotency]] and [[Ordering]].
+
+## Progressive Exercises
+1. **Beginner:** Explain why CA isn't an option for a multi-node system.
+2. **Intermediate:** Classify a set of systems as CP or AP and justify.
+3. **Advanced:** Simulate a partition and observe the availability/consistency tradeoff.
+4. **Engineering:** Design the CAP posture for a chat app: which operations are AP, which are CP, and what consistency/idempotency safeguards you layer on top.
+
+## Reasoning Quiz
+<details>
+<summary>1. What does CAP actually constrain, and why is CA not an option?</summary>
+CAP constrains behavior only during a network partition: you choose C (all nodes see the latest write) or A (every request gets a non-error response). P is mandatory for multi-node systems, so you choose CP or AP. CA would require the network to never partition (a single node).
+</details>
+
+<details>
+<summary>2. Why doesn't sacrificing C for A remove the need for idempotency?</summary>
+CAP's C is about read value (linearizable read), not ordering or duplicate side effects. AP systems can still duplicate/reorder messages during a partition, so you still need idempotency (dedupe) and per-key sequencing.
+</details>
+
+<details>
+<summary>3. When is CP the right choice?</summary>
+When a read must always return the latest write (e.g., financial balances) — during a partition, refuse to serve stale reads rather than return wrong data.
+</details>
+
+<details>
+<summary>4. When is AP the right choice?</summary>
+When availability matters more than momentary consistency (e.g., chat) — accept temporary divergence so users keep working, and reconcile when the partition heals.
+</details>
+
 ## Quiz
 <details>
 <summary>Answer</summary>

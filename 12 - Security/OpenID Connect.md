@@ -204,6 +204,69 @@ All three apps trust the same IdP via shared discovery + keys → one login give
 
 **Enterprise SSO with a single identity provider.** A company runs **Keycloak** (OIDC IdP). Employees log in once; the HR portal, the internal chat app, and the CI dashboard all redirect to Keycloak, which authenticates (with MFA) and returns a signed ID token to each app. Each app validates the token (iss, aud, nonce, exp) via Keycloak's discovery/JWKS and knows the user's identity — no app stores a password. When an employee leaves, IT disables their account **once** in Keycloak, and their access is revoked everywhere instantly — a single point of revocation that is the entire point of federated SSO.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What does OpenID Connect add to OAuth 2.0, and what is an ID token?" Then explain why OIDC is for authentication (identity) while OAuth is for authorization (access).
+
+## Common Wrong Mental Models
+- **Wrong:** "OIDC and OAuth are the same thing."
+  **Correct:** OIDC is built **on top of** OAuth 2.0 and adds **authentication** (identity) via an ID token. OAuth alone is authorization (access); OIDC answers "who is the user?"
+- **Wrong:** "The access token tells you who the user is."
+  **Correct:** The access token grants access to resources; the **ID token** (a JWT) carries identity claims (sub, name, email). Don't use the access token for identity.
+- **Wrong:** "OIDC is a separate protocol."
+  **Correct:** It's an extension of OAuth 2.0 — same flows, plus an ID token and a discovery/userinfo mechanism.
+- **Wrong:** "Any OAuth provider is an OIDC provider."
+  **Correct:** OIDC requires the provider to support the OIDC extensions (ID token, discovery, userinfo). Not all OAuth providers do.
+
+## Scenarios
+
+### Scenario 1: "I need to know who logged in"
+**Situation:** A user logs in via a third party; you need their identity.
+
+**Reasoning:** OAuth grants access; identity is OIDC.
+
+**What you'd do:** Use OIDC to get an **ID token** with identity claims (sub, name, email).
+
+### Scenario 2: "I'm using the access token for identity"
+**Situation:** The app reads user info from the access token.
+
+**Reasoning:** The access token grants access; it's not for identity.
+
+**What you'd do:** Use the ID token for identity claims, or the userinfo endpoint. Don't rely on the access token for who the user is.
+
+### Scenario 3: "I need to validate the ID token"
+**Situation:** The app must trust the ID token.
+
+**Reasoning:** ID tokens are JWTs; you must validate signature, issuer, audience, and expiry.
+
+**What you'd do:** Validate the ID token's signature (via the provider's JWKS), issuer, audience, and exp. See [[JWT]].
+
+## Progressive Exercises
+1. **Beginner:** Identify the difference between an access token and an ID token.
+2. **Intermediate:** Walk through an OIDC flow and identify where the ID token is issued.
+3. **Advanced:** Validate an ID token (signature, issuer, audience, expiry).
+4. **Engineering:** Design the OIDC strategy for a chat app supporting third-party login, with proper ID token validation.
+
+## Reasoning Quiz
+<details>
+<summary>1. What does OIDC add to OAuth 2.0?</summary>
+Authentication (identity) via an ID token, plus discovery and userinfo. OAuth grants access; OIDC answers "who is the user?"
+</details>
+
+<details>
+<summary>2. Why shouldn't you use the access token for identity?</summary>
+The access token grants access to resources; the ID token carries identity claims. Using the access token for identity is a misuse.
+</details>
+
+<details>
+<summary>3. What must you validate in an ID token?</summary>
+Signature (via the provider's JWKS), issuer, audience, and expiry. An ID token is only trustworthy if properly validated.
+</details>
+
+<details>
+<summary>4. Why is OIDC authentication while OAuth is authorization?</summary>
+OIDC adds the ID token proving identity (who the user is); OAuth grants scoped access (what a client may do). They're complementary layers.
+</details>
+
 ## Quiz
 
 <details>

@@ -135,6 +135,69 @@ flowchart TB
 ## Case Study
 The chat app's **message store** uses Raft (via a managed cluster or etcd) to pick the write leader and to maintain a **single ordered log** of message IDs. When two users send simultaneously, the log gives a total order — the app can assign per-room order deterministically. When the leader fails, Raft elects a new one and commits from the majority's log, ensuring no acknowledged message is lost. The app limits consensus to the hot write path because consensus is too slow for the read-heavy fan-out.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What does consensus give you, and why does it require a quorum?" Then explain why consensus is slow and why FLP limits what's possible.
+
+## Common Wrong Mental Models
+- **Wrong:** "Consensus is just 'everyone agrees'."
+  **Correct:** Consensus gives a **single, agreed, total order** (the replicated log) — a specific, strong guarantee, not vague agreement. It's how a group agrees on one value/history.
+- **Wrong:** "Consensus is fast."
+  **Correct:** It requires a **quorum (majority)** to commit, so writes pay higher latency, the minority side of a partition can't progress (CP), and throughput is limited to the single leader.
+- **Wrong:** "Consensus can always make progress."
+  **Correct:** FLP shows that in a fully asynchronous network *no algorithm can guarantee* consensus. Real protocols assume a partially synchronous model and give up always-progress to guarantee they never disagree.
+- **Wrong:** "Use consensus everywhere."
+  **Correct:** Consensus is too slow for read-heavy paths. Limit it to the hot write path (e.g., the message log), not the fan-out.
+
+## Scenarios
+
+### Scenario 1: "Two users send messages simultaneously — what's the order?"
+**Situation:** Concurrent sends need a total order.
+
+**Reasoning:** Consensus (Raft) maintains a single ordered log, giving a total order.
+
+**What you'd do:** Route writes through the consensus log; assign per-room order deterministically. See the Case Study above.
+
+### Scenario 2: "The leader fails — are acknowledged writes lost?"
+**Situation:** Leader crash.
+
+**Reasoning:** Raft elects a new leader and commits from the majority's log, so no acknowledged message is lost.
+
+**What you'd do:** Rely on the consensus log for durability; the new leader continues from the majority's committed state.
+
+### Scenario 3: "Consensus is too slow for reads"
+**Situation:** Read-heavy fan-out is slow through consensus.
+
+**Reasoning:** Consensus is for the write path; reads don't need it.
+
+**What you'd do:** Limit consensus to the hot write path; serve reads from replicas. See the Case Study above.
+
+## Progressive Exercises
+1. **Beginner:** Explain what consensus gives and why it needs a quorum.
+2. **Intermediate:** Explain why two leaders can't both win a majority (pigeonhole).
+3. **Advanced:** Explain FLP and why real protocols assume partial synchrony.
+4. **Engineering:** Design where consensus is (and isn't) used in a chat app: message log yes, read fan-out no.
+
+## Reasoning Quiz
+<details>
+<summary>1. How does consensus relate to linearizability and leader election?</summary>
+Consensus gives a single, agreed, total order (the replicated log). Linearizability needs operations to have one global order matching real time — the consensus log provides exactly one serialization. Leader election needs all nodes to agree on who is leader; that agreement is itself a consensus decision. Both reduce to "the group must agree on one value/history."
+</details>
+
+<details>
+<summary>2. Why is consensus slow, and what does FLP say?</summary>
+Consensus requires a quorum (majority) to commit, so writes pay higher latency, the minority side of a partition cannot progress (CP), and throughput is limited to the single leader. FLP shows that in a fully asynchronous network no algorithm can guarantee consensus — so real protocols assume a partially synchronous model and give up always-progress to guarantee they never disagree.
+</details>
+
+<details>
+<summary>3. Why limit consensus to the write path?</summary>
+Consensus is too slow for read-heavy paths. Use it for the hot write path (e.g., the message log) and serve reads from replicas.
+</details>
+
+<details>
+<summary>4. Why can't two leaders both win a majority?</summary>
+Two majorities among the same set of nodes must intersect (share at least one node) — the pigeonhole principle. So it's impossible for two different nodes to both win a majority.
+</details>
+
 ## Quiz
 <details>
 <summary>Answer</summary>

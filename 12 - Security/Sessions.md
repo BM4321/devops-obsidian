@@ -192,6 +192,69 @@ Sessions in a **shared Redis** allow any API instance to validate a request (sta
 
 **A chat app's web login.** A user logs in; the server hashes the password with Argon2 (see [[Password Hashing]]), creates a Redis session `{userId, expiresAt}` with a 30-minute idle timeout, and sets an HttpOnly, Secure, SameSite=Lax cookie. Every request to send a message presents the cookie; the server looks up the session in Redis, checks expiry, and authorizes. When the user clicks **Logout**, the server deletes the Redis key immediately — the session ID is dead even though the browser still has the cookie. If the user is banned for abuse, the admin deletes the session key (and all the user's other sessions) server-side, locking them out instantly. This instant, server-side revocation is the defining advantage over stateless JWT.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is a session, and how does a session ID differ from a JWT?" Then explain why sessions are revocable and what that means for scaling.
+
+## Common Wrong Mental Models
+- **Wrong:** "A session is the same as a JWT."
+  **Correct:** A session is server-side state referenced by an opaque session ID; a JWT is a self-contained, stateless token. Sessions are revocable (delete server-side); JWTs are hard to revoke.
+- **Wrong:** "Sessions can't scale."
+  **Correct:** They scale if the session store is **shared** (Redis/DB), not per-node. Sticky sessions or per-node memory break scaling.
+- **Wrong:** "A session ID is just a random number with no security role."
+  **Correct:** The session ID is the bearer credential — if stolen, the attacker is authenticated. It must be random, unguessable, and transmitted securely (HTTPS, HttpOnly cookie).
+- **Wrong:** "Sessions and tokens are mutually exclusive."
+  **Correct:** They're a spectrum. Sessions (revocable, stateful) vs JWTs (stateless, hard to revoke). Many systems use short-lived JWTs + a session/refresh mechanism.
+
+## Scenarios
+
+### Scenario 1: "I need to revoke a user's session immediately"
+**Situation:** A user's device is compromised; you must log them out.
+
+**Reasoning:** Sessions are revocable — delete the server-side session.
+
+**What you'd do:** Delete the session from the store; the session ID becomes invalid. This is the key advantage over stateless JWTs.
+
+### Scenario 2: "Sessions break when I scale to multiple servers"
+**Situation:** A user logs in on server A, but server B doesn't recognize the session.
+
+**Reasoning:** Session state is per-node (in-memory) or sticky sessions are used.
+
+**What you'd do:** Move sessions to a **shared store** (Redis/DB) so all nodes validate against the same state.
+
+### Scenario 3: "A session ID was stolen"
+**Situation:** An attacker uses a stolen session ID.
+
+**Reasoning:** The session ID is the bearer credential.
+
+**What you'd do:** Revoke the session, ensure IDs are random/unguessable, and transmit over HTTPS with HttpOnly cookies.
+
+## Progressive Exercises
+1. **Beginner:** Implement a session (create, store, validate, revoke).
+2. **Intermediate:** Move sessions to a shared store and verify multi-node validation.
+3. **Advanced:** Reproduce a stolen-session scenario and design revocation + secure transmission.
+4. **Engineering:** Design the session strategy for a chat app: shared store, revocation, cookie security, and scaling.
+
+## Reasoning Quiz
+<details>
+<summary>1. What is the key advantage of sessions over stateless JWTs?</summary>
+Revocability — you can delete a server-side session to invalidate it immediately. JWTs are stateless and hard to revoke (need a denylist or short expiry).
+</details>
+
+<details>
+<summary>2. Why do sessions need a shared store to scale?</summary>
+If session state is per-node (in-memory) or sticky, a request hitting a different node won't recognize the session. A shared store (Redis/DB) lets all nodes validate against the same state.
+</details>
+
+<details>
+<summary>3. Why is the session ID a security-sensitive value?</summary>
+It's the bearer credential — whoever holds it is authenticated. It must be random, unguessable, and transmitted securely (HTTPS, HttpOnly cookie).
+</details>
+
+<details>
+<summary>4. How do sessions and JWTs combine in practice?</summary>
+Many systems use short-lived JWTs for stateless requests plus a session/refresh mechanism for revocation and renewal — a hybrid balancing statelessness and revocability.
+</details>
+
 ## Quiz
 
 <details>

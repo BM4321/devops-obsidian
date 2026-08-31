@@ -211,6 +211,69 @@ flowchart TB
 ## Case Study
 The chat app's backend is a FastAPI service. Its Dockerfile uses `python:3.12-slim`, copies `requirements.txt` first to leverage layer caching, installs deps, then copies the app. Postgres and Redis run as separate containers with named volumes so message and session data survive container restarts. The app connects to them by service name over a shared bridge network. In CI, the same image is built and tested; in production, the identical image is deployed — so the code that passed tests is byte-for-byte the code that runs in prod.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is the difference between an image and a container, and why does Dockerfile layer caching speed up builds?" Then explain why a container is lighter than a VM.
+
+## Common Wrong Mental Models
+- **Wrong:** "A container is a lightweight VM."
+  **Correct:** A container is a **process** with isolated namespaces/cgroups, sharing the host kernel. A VM runs its own full guest OS. Containers start in seconds and are denser per host; VMs are heavier but more isolated.
+- **Wrong:** "An image and a container are the same thing."
+  **Correct:** An image is an immutable, read-only, layered template (the blueprint). A container is a running, writable instance of an image. Many containers can run from one image.
+- **Wrong:** "Dockerfile instruction order doesn't matter."
+  **Correct:** Each instruction creates a cached layer. Copying `requirements.txt` before the app code means the expensive `pip install` layer only rebuilds when dependencies change — not on every code edit.
+- **Wrong:** "Baking secrets into the image is fine."
+  **Correct:** Secrets in an image end up in image history and every pull. Pass them at runtime via env vars or a secrets manager.
+
+## Scenarios
+
+### Scenario 1: "The image is huge and builds are slow"
+**Situation:** A 1.2 GB image, 6-minute builds.
+
+**Reasoning:** The toolchain is baked in and layer caching is poor.
+
+**What you'd do:** Use a **multi-stage build** (build in a full image, copy only runtime artifacts into a slim base) and order instructions to maximize caching. See the Senior Challenge above.
+
+### Scenario 2: "The container runs as root"
+**Situation:** The app runs as root in the container.
+
+**Reasoning:** A compromised process has root privileges in the container (and risks escaping).
+
+**What you'd do:** Add `RUN useradd -m appuser` and `USER appuser` so the process runs unprivileged.
+
+### Scenario 3: "The DB password is baked into the image"
+**Situation:** A secret is in the image.
+
+**Reasoning:** It's in image history and every pull.
+
+**What you'd do:** Pass secrets at runtime via env vars or a secrets manager; never bake them in.
+
+## Progressive Exercises
+1. **Beginner:** Write a Dockerfile for a simple app; build and run it.
+2. **Intermediate:** Add multi-stage build and layer caching; measure the size/time improvement.
+3. **Advanced:** Run the container as a non-root user and move secrets to runtime.
+4. **Engineering:** Design the Docker strategy for a chat app: multi-stage build, non-root, secrets at runtime, and identical image in CI and prod.
+
+## Reasoning Quiz
+<details>
+<summary>1. What's the difference between an image and a container?</summary>
+An image is an immutable, read-only, layered template (blueprint). A container is a running, writable instance of an image. Many containers run from one image; each gets a thin writable layer over shared read-only layers.
+</details>
+
+<details>
+<summary>2. Why does layer caching speed up builds, and how do you maximize it?</summary>
+Each Dockerfile instruction creates a cached layer; if inputs haven't changed, Docker reuses it. Copy requirements.txt before app code so the expensive pip install layer only rebuilds when dependencies change.
+</details>
+
+<details>
+<summary>3. Why is a container lighter than a VM?</summary>
+A container shares the host kernel (isolating via namespaces/cgroups), so it needs no separate guest OS — faster to start, smaller, denser per host. A VM runs its own full kernel.
+</details>
+
+<details>
+<summary>4. Why must secrets not be baked into an image?</summary>
+They end up in image history and every pull. Pass them at runtime via env vars or a secrets manager.
+</details>
+
 ## Quiz
 <details>
 <summary>Answer</summary>

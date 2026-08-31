@@ -161,6 +161,69 @@ Each arrow is a layer; no single layer is trusted to be the whole defense. An at
 
 **2013 Adobe breach**: an attacker accessed a database of ~38 million passwords that were *encrypted* with 3DES (reversible) rather than hashed with a slow KDF. The encryption keys were weak, many passwords were identical (no per-user salt), and a fast GPU could crack them at scale. The lesson: **at-rest protection must make plaintext retrieval computationally prohibitive** — that is what [[Password Hashing]] with per-user salt and a slow KDF achieves. Adobe also failed at least-privilege and network segmentation: the data was reachable with too little friction. Every layer of the castle — confidentiality (encryption not hashing), least privilege, and segmentation — had failed together.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What are the CIA triad and defense in depth, and why is a single security control insufficient?" Then explain why at-rest password protection must make plaintext retrieval computationally prohibitive.
+
+## Common Wrong Mental Models
+- **Wrong:** "One strong control is enough."
+  **Correct:** Any control can be bypassed, misconfigured, or defeated. **Defense in depth** layers independent controls so the failure of one doesn't compromise the system.
+- **Wrong:** "Encryption and hashing are interchangeable for passwords."
+  **Correct:** Encryption is reversible (with a key); hashing is one-way. For passwords you want a **slow, salted hash** (KDF), not encryption — encryption keys can be stolen and reversed.
+- **Wrong:** "Security is a feature you add at the end."
+  **Correct:** It's a cross-cutting concern that must be designed in (threat modeling, least privilege, segmentation) — retrofitting is expensive and leaky.
+- **Wrong:** "Confidentiality is the only thing that matters."
+  **Correct:** The CIA triad is confidentiality, integrity, and availability. A system that's secure but unavailable (or silently corrupted) is still failing.
+
+## Scenarios
+
+### Scenario 1: "A database of passwords was cracked"
+**Situation:** The Adobe breach — passwords were *encrypted* (reversible) with weak keys, no per-user salt.
+
+**Reasoning:** At-rest protection must make plaintext retrieval computationally prohibitive. Encryption with weak keys and no salt fails this.
+
+**What you'd do:** Use a slow, salted KDF (bcrypt/argon2) for passwords. See the Case Study above and [[Password Hashing]].
+
+### Scenario 2: "One control failed and the whole system was compromised"
+**Situation:** A single misconfigured control led to full compromise.
+
+**Reasoning:** No defense in depth — one gate, no concentric walls.
+
+**What you'd do:** Layer controls: least privilege, network segmentation, encryption, monitoring. The failure of one shouldn't expose everything.
+
+### Scenario 3: "The system is secure but unavailable"
+**Situation:** A DDoS takes the service down.
+
+**Reasoning:** Availability is part of the CIA triad — a secure-but-down system is still failing.
+
+**What you'd do:** Design for availability (redundancy, rate limiting, graceful degradation) alongside confidentiality and integrity.
+
+## Progressive Exercises
+1. **Beginner:** Classify a set of controls by which CIA property they protect.
+2. **Intermediate:** Apply defense in depth to a simple app (auth + input validation + least privilege + logging).
+3. **Advanced:** Analyze a real breach (e.g., Adobe) and identify which layers failed.
+4. **Engineering:** Design the security posture for a chat app across the CIA triad, with defense in depth at each layer.
+
+## Reasoning Quiz
+<details>
+<summary>1. What does defense in depth mean, and why is a single control insufficient?</summary>
+Layering multiple independent controls so the failure of any one doesn't compromise the system. A single control is insufficient because any control can be bypassed, misconfigured, or defeated.
+</details>
+
+<details>
+<summary>2. Why is encryption wrong for passwords but right for data at rest?</summary>
+Encryption is reversible (with a key) — if the key is stolen, plaintext is recovered. Passwords need a one-way, slow, salted hash (KDF) so plaintext retrieval is computationally prohibitive. Encryption is for data you need to decrypt; hashing is for verification.
+</details>
+
+<details>
+<summary>3. Why is availability part of security?</summary>
+The CIA triad is confidentiality, integrity, and availability. A system that's secure but unavailable (DDoS, outage) is still failing its purpose.
+</details>
+
+<details>
+<summary>4. Why is security a design concern, not an add-on?</summary>
+Retrofitting security is expensive and leaky. Threat modeling, least privilege, and segmentation must be designed in from the start to be effective.
+</details>
+
 ## Quiz
 
 <details>

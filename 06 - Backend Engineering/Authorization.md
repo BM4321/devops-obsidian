@@ -96,6 +96,69 @@ A chat app uses **RBAC** for coarse roles (admin/member/moderator) and **ABAC** 
 ## Case Study
 A chat app had an IDOR vulnerability: `GET /messages/{id}` checked only that the user was authenticated, not that they were a member of the message's conversation. A user could read any message by iterating IDs. Fix: moved the membership check into the service layer (`require_member`), so every read and mutation of a message verifies conversation membership. The bug was a classic "authN but not authZ" failure.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is the difference between authentication and authorization, and why must authorization be enforced in the service layer, not just the controller?" Then explain what IDOR is.
+
+## Common Wrong Mental Models
+- **Wrong:** "If the user is authenticated, they can access any resource."
+  **Correct:** Authentication proves who you are; **authorization** proves what you may do. An authenticated user must still be checked for permission on each specific resource.
+- **Wrong:** "Authorization checks belong only in the controller."
+  **Correct:** The controller is one entry point. Background jobs, internal calls, and scheduled tasks reach the service directly — if the check is only in the controller, those paths bypass it. Enforce in the service layer.
+- **Wrong:** "IDOR is a rare edge case."
+  **Correct:** IDOR (Insecure Direct Object Reference) is a common, serious vulnerability — an attacker changes an object id to access resources they don't own. It's an authN-but-not-authZ failure.
+- **Wrong:** "One authorization model fits everything."
+  **Correct:** RBAC (roles), ABAC (attributes), and ACLs (per-object) each fit different needs. Choose by your permission structure.
+
+## Scenarios
+
+### Scenario 1: "A user can read any message by iterating IDs"
+**Situation:** `GET /messages/{id}` checks only authentication, not membership.
+
+**Reasoning:** This is **IDOR** — an authN-but-not-authZ failure.
+
+**What you'd do:** Move the membership check into the service layer (`require_member`) so every read/mutation verifies conversation membership. See the Case Study above.
+
+### Scenario 2: "A background job bypasses authorization"
+**Situation:** A scheduled task reaches the service directly, skipping the controller check.
+
+**Reasoning:** The check lived only in the controller.
+
+**What you'd do:** Enforce authorization in the service layer so every entry point (controller, jobs, internal calls) is covered.
+
+### Scenario 3: "I need different permission models for different features"
+**Situation:** Public channels, private conversations, DMs, and admin moderation.
+
+**Reasoning:** A single model may not fit. RBAC for roles, ABAC for attribute-based rules, ACLs for per-object membership.
+
+**What you'd do:** Design the model per feature and define which layer enforces each check. See the Senior Challenge above.
+
+## Progressive Exercises
+1. **Beginner:** Identify the difference between authN and authZ in a sample endpoint.
+2. **Intermediate:** Reproduce an IDOR and fix it with a service-layer membership check.
+3. **Advanced:** Move authorization into the service layer and verify background-job paths are covered.
+4. **Engineering:** Design the authorization model for a chat app (public/private/DM/admin) and audit that no path bypasses it.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why must authorization be enforced in the service layer and not only the controller?</summary>
+The controller is one entry point. Background jobs, internal calls, and scheduled tasks reach the service directly. If the check is only in the controller, those paths bypass it. Enforce in the service so the rule holds for every entry point.
+</details>
+
+<details>
+<summary>2. What is IDOR and what causes it?</summary>
+Insecure Direct Object Reference — an attacker changes an object id to access resources they don't own. It's an authN-but-not-authZ failure: the user is authenticated but not checked for permission on the specific resource.
+</details>
+
+<details>
+<summary>3. What's the difference between RBAC, ABAC, and ACL?</summary>
+RBAC grants by role; ABAC grants by attributes (user, resource, context); ACL grants per-object. Choose by your permission structure (roles vs attributes vs per-object membership).
+</details>
+
+<details>
+<summary>4. Why is 'authenticated = authorized' a dangerous assumption?</summary>
+Authentication proves identity, not permission. An authenticated user may lack permission for a specific resource; you must check authorization on each access.
+</details>
+
 ## Quiz
 <details>
 <summary>Why must authorization be enforced in the service layer and not only in the controller?</summary>

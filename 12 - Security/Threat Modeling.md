@@ -166,6 +166,69 @@ Each thick line between boundaries is where you apply STRIDE and choose mitigati
 
 **The 2013 Target breach** was a textbook threat-modeling failure. Attackers did not hit Target's network — they compromised a **third-party HVAC vendor** and used the vendor's credentials to move into Target's retail network. The trust boundary *between vendor and internal network* was effectively invisible; there was no segmentation (least privilege), no separation between the point-of-sale system and the rest of the network, and no monitoring of the lateral movement. A proper threat model would have drawn a trust boundary around POS systems, marked "compromised third-party vendor" as a realistic threat (spoofing + elevation), and applied network segmentation + strict access control + monitoring at that boundary. Because the model was absent, 40 million card records left the network.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is the difference between a threat and a risk, and why does the distinction matter?" Then explain how STRIDE helps you enumerate threats and why trust boundaries are critical.
+
+## Common Wrong Mental Models
+- **Wrong:** "A threat and a risk are the same thing."
+  **Correct:** A threat is a potential cause of harm; **risk = likelihood × impact** of it materializing. You can't fix every threat — you prioritize by risk and accept/transfer low-risk ones.
+- **Wrong:** "Threat modeling is just a checklist at the end."
+  **Correct:** It's a structured process (STRIDE, trust boundaries, data flows) done during design, so you find threats before they're expensive to fix.
+- **Wrong:** "Trust boundaries are obvious."
+  **Correct:** The Target breach showed a third-party vendor crossing an invisible trust boundary. You must explicitly draw boundaries and apply segmentation/access control/monitoring at them.
+- **Wrong:** "If it's not in the threat model, it's not a threat."
+  **Correct:** A threat model is a snapshot; threats evolve. It's a tool to prioritize, not a guarantee of completeness.
+
+## Scenarios
+
+### Scenario 1: "A third-party vendor compromised the network"
+**Situation:** The Target breach — a vendor's credentials moved into the internal network.
+
+**Reasoning:** The trust boundary between vendor and internal network was invisible; no segmentation, no monitoring of lateral movement.
+
+**What you'd do:** Draw a trust boundary around sensitive systems (POS), mark "compromised third-party vendor" as a realistic threat, and apply segmentation + strict access control + monitoring. See the Case Study above.
+
+### Scenario 2: "I can't fix every threat"
+**Situation:** Too many theoretical threats to address.
+
+**Reasoning:** You can't fix everything; you prioritize by risk.
+
+**What you'd do:** Use STRIDE to enumerate, then rank by likelihood × impact; accept/transfer low-risk threats. See the Quiz above.
+
+### Scenario 3: "A threat wasn't in the model"
+**Situation:** A new attack vector appears.
+
+**Reasoning:** Threat models are snapshots; they evolve.
+
+**What you'd do:** Revisit the model as the system and threat landscape change. It's a living tool, not a one-time deliverable.
+
+## Progressive Exercises
+1. **Beginner:** Apply STRIDE to a simple feature (e.g., sending a message) and list one threat per category.
+2. **Intermediate:** Draw the trust boundaries and data flows for a chat app; identify where a compromised component could move laterally.
+3. **Advanced:** Rank the threats by risk and design mitigations for the top ones.
+4. **Engineering:** Produce a threat model for a chat app (auth, messages, presence, federation) with trust boundaries, STRIDE analysis, and prioritized mitigations.
+
+## Reasoning Quiz
+<details>
+<summary>1. What is the difference between a threat and a risk, and why does the distinction matter?</summary>
+A threat is a potential cause of harm; risk = likelihood × impact of it materializing. You can't fix every threat — you prioritize mitigations by risk and accept/transfer low-risk ones.
+</details>
+
+<details>
+<summary>2. Why are trust boundaries critical in threat modeling?</summary>
+They define where trust changes (e.g., between a third-party vendor and your network). The Target breach showed an invisible boundary — without explicit boundaries, segmentation, and monitoring, lateral movement goes undetected.
+</details>
+
+<details>
+<summary>3. Why is threat modeling a design-time activity, not an end-of-project checklist?</summary>
+Because you find threats before they're expensive to fix. Retrofitting security is costly and leaky; modeling during design surfaces threats early.
+</details>
+
+<details>
+<summary>4. Why is a threat model never 'complete'?</summary>
+Threats and the system evolve. A model is a snapshot used to prioritize; it must be revisited as the system and threat landscape change.
+</details>
+
 ## Quiz
 
 <details>

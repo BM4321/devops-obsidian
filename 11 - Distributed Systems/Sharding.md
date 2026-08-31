@@ -148,6 +148,69 @@ General: sharding improves **scale** (storage/write throughput) but hurts **comp
 ## Case Study
 The chat app shards messages by `room_id`: all of a room's history lives on one shard, so reading a room is a local query and writes are single-shard (no cross-shard transaction). It *doesn't* shard globally for cross-user searches — those are done in a search index, not the sharded message store. This keeps the hot path local and avoids scatter-gather on the critical path.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is the difference between replication and sharding, and why does changing the shard count force a rebalance?" Then explain why consistent hashing minimizes the keys that move.
+
+## Common Wrong Mental Models
+- **Wrong:** "Replication and sharding are the same."
+  **Correct:** Replication copies the *same* data to multiple nodes (durability/read scale). Sharding splits *different* data across nodes by a partition key (storage/write scale). Systems typically do both — each shard has replicas.
+- **Wrong:** "Sharding is free."
+  **Correct:** It adds complexity: cross-shard queries (scatter-gather), cross-shard transactions, and rebalancing when nodes change. Only shard when a single node's storage or write throughput is the hard limit.
+- **Wrong:** "Changing the shard count is cheap."
+  **Correct:** Changing `n` remaps almost every key's target, forcing a global rebalance. Consistent hashing only remaps the small neighborhood of nodes adjacent to an added/removed node.
+- **Wrong:** "Shard by whatever column is convenient."
+  **Correct:** The partition key must match your hot access pattern. Sharding by `room_id` keeps a room's history local; a bad key causes hot spots and scatter-gather.
+
+## Scenarios
+
+### Scenario 1: "A room's history is split across shards"
+**Situation:** Reading a room requires querying many shards.
+
+**Reasoning:** The partition key doesn't match the access pattern.
+
+**What you'd do:** Shard by `room_id` so all of a room's history lives on one shard — local reads, single-shard writes. See the Case Study above.
+
+### Scenario 2: "One shard is a hot spot"
+**Situation:** A popular key overloads one shard.
+
+**Reasoning:** The partition key concentrates traffic.
+
+**What you'd do:** Choose a key that distributes load evenly; handle hot keys (e.g., split or replicate the hot key). See the *Hot spots* section above.
+
+### Scenario 3: "Adding a node causes a massive rebalance"
+**Situation:** Adding a shard moves almost all data.
+
+**Reasoning:** Naive `key % n` remaps everything.
+
+**What you'd do:** Use **consistent hashing** so adding a node moves only ~1/N of keys. See the Quiz above.
+
+## Progressive Exercises
+1. **Beginner:** Explain the difference between replication and sharding.
+2. **Intermediate:** Choose a partition key for a chat app and justify it (room_id).
+3. **Advanced:** Reproduce the rebalance problem and fix with consistent hashing.
+4. **Engineering:** Design the sharding strategy for a chat app: partition key, hot-spot handling, and when sharding is (and isn't) justified.
+
+## Reasoning Quiz
+<details>
+<summary>1. What's the difference between replication and sharding?</summary>
+Replication copies the same data to multiple nodes (durability/read scale). Sharding splits different data across nodes by a partition key (storage/write scale). A system typically does both — each shard has replicas.
+</details>
+
+<details>
+<summary>2. Why does changing the shard count force a rebalance, and how does consistent hashing help?</summary>
+Changing `n` remaps almost every key's target, forcing a global rebalance. Consistent hashing places keys on a ring and only remaps the small neighborhood of nodes adjacent to an added/removed node — so adding a node moves only ~1/N of keys.
+</details>
+
+<details>
+<summary>3. Why must the partition key match the access pattern?</summary>
+So the hot path is local. Sharding by room_id keeps a room's history on one shard (local reads, single-shard writes); a bad key causes hot spots and scatter-gather.
+</details>
+
+<details>
+<summary>4. When is sharding justified?</summary>
+Only when a single node's storage or write throughput is the hard limit. It adds cross-shard query/transaction and rebalancing complexity, so don't shard prematurely.
+</details>
+
 ## Quiz
 <details>
 <summary>Answer</summary>

@@ -50,7 +50,7 @@ A special reference indicating which branch you are currently on (a *symbolic* r
 The staging area — a binary snapshot of what your next commit will contain. This is what `git add` writes to and `git commit` reads from. See [[Fundamentals/Working Tree and Staging Area]].
 
 ### `config`
-Repository-local configuration (this is why some settings are per-repo rather than global). See [[Git Installation and Configuration]] (a global note you'll also want).
+Repository-local configuration (this is why some settings are per-repo rather than global). See [[Command Line]] for the shell environment and [[Linux]] for the OS Git runs on.
 
 ---
 

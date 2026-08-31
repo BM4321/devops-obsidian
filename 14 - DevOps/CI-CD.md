@@ -177,6 +177,69 @@ flowchart TB
 ## Case Study
 The chat app's CI/CD: every PR runs lint and unit tests in CI. On merge to `main`, CI builds the `chat-api` Docker image tagged with the commit SHA and pushes it to a registry. The pipeline deploys that exact image to staging, runs integration tests against real Postgres and Redis, then a human approves promotion to production. Production deploys via blue/green behind Nginx; health checks verify the new version; on failure the pipeline rolls back to the previous image. Because the same image flows through every environment, the code tested in CI is byte-for-byte the code in production.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is the difference between CI, Continuous Delivery, and Continuous Deployment?" Then explain why testing belongs in CI, not just at release time.
+
+## Common Wrong Mental Models
+- **Wrong:** "CI and CD are the same thing."
+  **Correct:** CI (Continuous Integration) merges code frequently and runs automated build + tests on every commit. Continuous Delivery keeps every passing change releasable (deploy is a manual one-click). Continuous Deployment automates the production deploy too. The difference is the automation at the final release gate.
+- **Wrong:** "Testing only happens at release time."
+  **Correct:** Testing belongs in CI so every commit is verified, catching integration bugs when they're cheap to fix — not days later at release.
+- **Wrong:** "CI/CD is just about automation."
+  **Correct:** It's about **reliability and reproducibility** — the same artifact flows through every environment, so what's tested is what's deployed.
+- **Wrong:** "A green build means it's safe to deploy."
+  **Correct:** CI verifies build + tests; deployment still needs health checks, rollback, and (for CD) a release gate. Green build ≠ production-safe.
+
+## Scenarios
+
+### Scenario 1: "A bug is found in production that CI should have caught"
+**Situation:** An integration bug ships.
+
+**Reasoning:** Testing wasn't in CI, or the pipeline didn't run integration tests against real dependencies.
+
+**What you'd do:** Add unit + integration + smoke tests to CI on every change; only promote artifacts that pass.
+
+### Scenario 2: "The code tested isn't the code deployed"
+**Situation:** Prod behaves differently from CI.
+
+**Reasoning:** Different artifacts built in different environments.
+
+**What you'd do:** Build one image tagged with the commit SHA and flow it through every environment — byte-for-byte. See the Case Study above.
+
+### Scenario 3: "A deploy broke production and can't roll back"
+**Situation:** A bad deploy with no rollback.
+
+**Reasoning:** No health checks or rollback mechanism.
+
+**What you'd do:** Add health checks, blue/green or canary deploys, and rollback to the previous image. See [[Deployment Strategies]].
+
+## Progressive Exercises
+1. **Beginner:** Set up a CI pipeline that runs lint + unit tests on every PR.
+2. **Intermediate:** Add integration tests against real Postgres/Redis in CI.
+3. **Advanced:** Build a CD pipeline: build image → deploy to staging → health check → promote to prod → rollback on failure.
+4. **Engineering:** Design the CI/CD for a chat app: what runs on PR vs merge, artifact flow, environments, and rollback.
+
+## Reasoning Quiz
+<details>
+<summary>1. What's the difference between CI, Continuous Delivery, and Continuous Deployment?</summary>
+CI merges frequently and runs build + tests on every commit. Continuous Delivery keeps every passing change releasable (deploy is a manual one-click). Continuous Deployment automates the production deploy. The difference is automation at the final release gate.
+</details>
+
+<details>
+<summary>2. Why does testing belong in CI?</summary>
+So every commit is verified, not just release candidates. This catches integration bugs the moment they're introduced, when they're cheap to fix, instead of days later.
+</details>
+
+<details>
+<summary>3. Why should the same artifact flow through every environment?</summary>
+So the code tested in CI is byte-for-byte the code deployed to prod. Different artifacts built in different environments cause 'works in CI, breaks in prod'.
+</details>
+
+<details>
+<summary>4. Why is a green build not enough to deploy?</summary>
+CI verifies build + tests; deployment still needs health checks, rollback, and a release gate. Green build ≠ production-safe.
+</details>
+
 ## Quiz
 <details>
 <summary>Answer</summary>

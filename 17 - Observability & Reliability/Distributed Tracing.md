@@ -164,6 +164,69 @@ The tradeoff is **completeness vs cost**, resolved by sampling and by keeping *s
 ## Case Study
 The chat app had per-service RED dashboards but a "slow message send" complaint stumped the team — no single service's metric looked bad. Adding **OpenTelemetry** instrumentation with the **traceparent** header propagated through the gateway, API, Redis, and the real-time gateway, plus a **collector sampling 100% of error traces and 10% of success** revealed the truth: message *delivery* did **two sequential Redis round trips** and a **synchronous webhook**, neither of which showed up as a per-service latency anomaly. Removing the synchronous webhook and making delivery fire-and-forget cut p99 in half. The lesson: **a service that "looks fine" can hide a cross-service bottleneck that only a trace across the whole flow can reveal** — and preferential sampling of slow/error traces is what makes tracing affordable enough to keep.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is a trace, a span, and what does context propagation do?" Then explain why tracing is sampled and the difference between head-based and tail-based sampling.
+
+## Common Wrong Mental Models
+- **Wrong:** "Per-service metrics are enough to find a slow request."
+  **Correct:** A cross-service bottleneck can hide when no single service's metric looks bad. Only a trace across the whole flow reveals it.
+- **Wrong:** "A span is the same as a trace."
+  **Correct:** A trace is the full record of one request across all services; a span is a single unit of work within it (a DB call, a queue send) with its own duration. Spans are reassembled into a tree via context propagation.
+- **Wrong:** "Tracing every request is fine."
+  **Correct:** It costs too much storage and CPU. Tracing is **sampled** — and preferential sampling of slow/error traces is what makes it affordable to keep.
+- **Wrong:** "Context propagation is optional."
+  **Correct:** Without it, spans are orphaned and can't be joined into a tree. The trace ID must be carried through every hop (HTTP headers, message metadata).
+
+## Scenarios
+
+### Scenario 1: "A 'slow message send' with no service looking bad"
+**Situation:** Per-service RED dashboards look fine, but the user experience is slow.
+
+**Reasoning:** A cross-service bottleneck (e.g., two sequential Redis round trips + a synchronous webhook) hides from per-service metrics.
+
+**What you'd do:** Add OpenTelemetry tracing with context propagation across the whole flow. See the Case Study above.
+
+### Scenario 2: "Tracing is too expensive"
+**Situation:** Tracing every request costs too much.
+
+**Reasoning:** Full tracing is unaffordable.
+
+**What you'd do:** Sample — e.g., 100% of error traces and 10% of success. See the Quiz above.
+
+### Scenario 3: "Spans are orphaned and can't be joined"
+**Situation:** Traces are incomplete.
+
+**Reasoning:** No context propagation — the trace ID isn't carried through every hop.
+
+**What you'd do:** Propagate the traceparent header through the gateway, API, Redis, and real-time gateway.
+
+## Progressive Exercises
+1. **Beginner:** Explain trace vs span vs context propagation.
+2. **Intermediate:** Add OpenTelemetry instrumentation and propagate the trace ID through a request path.
+3. **Advanced:** Set up preferential sampling (100% errors, 10% success).
+4. **Engineering:** Design the tracing for a chat app: context propagation, sampling, and a collector.
+
+## Reasoning Quiz
+<details>
+<summary>1. What is a trace, a span, and what does context propagation do?</summary>
+A trace is the full record of one request across all services. A span is a single unit of work within that trace (a DB call, a queue send) with its own duration. Context propagation carries the trace ID and parent span ID through every hop (HTTP headers, message metadata) so spans from different services can be reassembled into the correct parent-child tree. Without it, spans are orphaned and can't be joined.
+</details>
+
+<details>
+<summary>2. Why is tracing sampled, and what are head-based vs tail-based sampling?</summary>
+Tracing every request costs too much storage and CPU. Head-based sampling decides at the entrypoint whether to trace, keeping full coherent trees for the sampled set. Tail-based sampling records everything then discards after the outcome, keeping e.g. slow/error traces — better coverage of outliers but more expensive and complex. You trade completeness against cost; keeping the rare/expensive traces preferentially is often the best value.
+</details>
+
+<details>
+<summary>3. Why can a service 'look fine' yet hide a bottleneck?</summary>
+A cross-service bottleneck (e.g., two sequential Redis round trips + a synchronous webhook) doesn't show up as a per-service latency anomaly. Only a trace across the whole flow reveals it.
+</details>
+
+<details>
+<summary>4. Why is context propagation essential?</summary>
+Without it, spans are orphaned and can't be joined into a tree. The trace ID must be carried through every hop so spans from different services reassemble correctly.
+</details>
+
 ## Quiz
 <details>
 <summary>1. What is a trace, a span, and what does context propagation do?</summary>

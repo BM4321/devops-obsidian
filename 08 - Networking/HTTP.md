@@ -185,6 +185,72 @@ The client→proxy hop is HTTP/2 (multiplexed); the internal hops are often HTTP
 - **502/504** on API servers usually means the reverse proxy couldn't get (or in time) a response from upstream — the basis of "it's a gateway error."
 - **HTTP/2 multiplexing** is why a busy page with hundreds of sub-resources loads over few TCP connections, dramatically cutting handshake overhead.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What happens from the moment a client sends an HTTP request to the moment it renders the response — including how caching and status codes fit in?" Then explain why HTTP is *stateless* and what that forces you to do for stateful features.
+
+## Common Wrong Mental Models
+- **Wrong:** "HTTP is a connection."
+  **Correct:** HTTP is a *request/response protocol* that rides on a transport (TCP, or QUIC for HTTP/3). The connection is the transport's job; HTTP defines the messages.
+- **Wrong:** "A 404 means 'the server is broken'."
+  **Correct:** 4xx are *client* errors (the request was wrong); 5xx are *server* errors. 404 = resource not found; 500 = server fault. Confusing them misleads debugging.
+- **Wrong:** "POST is fine for everything."
+  **Correct:** POST is non-idempotent and uncacheable. Using it for reads loses caching and retry safety. Choose the method that matches intent.
+- **Wrong:** "HTTP/2 and HTTP/3 are the same thing."
+  **Correct:** HTTP/2 runs over TCP (multiplexed streams, but TCP head-of-line blocking remains); HTTP/3 runs over QUIC/UDP, eliminating TCP head-of-line blocking entirely.
+
+## Scenarios
+
+### Scenario 1: "A page loads slowly — is it the server or the network?"
+**Situation:** A web page with 200 sub-resources is slow.
+
+**Reasoning:** HTTP/1.1 opens many connections (browser limits ~6 per host) → connection overhead. HTTP/2 multiplexes all streams over one connection. Also check caching: are assets re-fetched every time (no `Cache-Control`/`ETag`)?
+
+**What you'd do:**
+```bash
+curl -sI -L https://example.com   # inspect caching headers per resource
+# Look for: Cache-Control, ETag, and whether 304s are being used
+```
+**Why it matters:** The fix is often *caching headers* (add `Cache-Control: max-age`), not a bigger server.
+
+### Scenario 2: "The API returns 200 for an error"
+**Situation:** A client sends bad data; the server returns `200 OK` with `{"error": "..."}` in the body.
+
+**Reasoning:** This breaks HTTP semantics — clients, proxies, and monitoring can't detect failure from the status code. Correct behavior: return `400 Bad Request` (client error) with an error body.
+
+**What you'd do:** Return the correct 4xx/5xx status and a structured error body. This is a core API-design discipline (see [[REST]]).
+
+### Scenario 3: "A retry caused a duplicate order"
+**Situation:** A client retried a `POST /orders` after a timeout, and two orders were created.
+
+**Reasoning:** POST is non-idempotent — retrying repeats the side effect. The fix is **idempotency keys** (client sends a unique key; server dedupes) or using PUT for replace semantics. See [[Idempotency]].
+
+## Progressive Exercises
+1. **Beginner:** Use `curl -v` to observe the request line, headers, and status of a real site. Identify the method, status family, and caching headers.
+2. **Intermediate:** Set up a tiny HTTP server (Python `http.server` or a framework) and add `Cache-Control` + `ETag`; verify a second request returns `304`.
+3. **Advanced:** Reproduce the "200 for an error" anti-pattern, then fix it to return proper 4xx/5xx with a structured body.
+4. **Engineering:** Design the caching strategy for a public API (which endpoints cacheable, what `max-age`, how `ETag` validation works) and justify it.
+
+## Reasoning Quiz
+<details>
+<summary>1. A client sends `If-None-Match: "abc"` and gets `304 Not Modified`. What did the server do, and what does the client do next?</summary>
+The server compared the client's ETag to the current resource's ETag; they matched, so the server returned 304 with no body. The client uses its cached copy. This saves bandwidth and round-trips.
+</details>
+
+<details>
+<summary>2. Why is GET idempotent but POST not, and why does that matter for retries?</summary>
+GET only reads (no side effects), so repeating it is safe. POST creates/triggers, so repeating it repeats the side effect. Idempotency lets clients/proxies retry safely; non-idempotent methods need idempotency keys.
+</details>
+
+<details>
+<summary>3. You see `502 Bad Gateway` from your reverse proxy. What does it mean and where do you look?</summary>
+The proxy couldn't get a valid response from the upstream (app) server. Look at the upstream's health/logs, not the proxy — the app is likely down, crashing, or timing out.
+</details>
+
+<details>
+<summary>4. Why does HTTP/3 eliminate head-of-line blocking that HTTP/2 still has?</summary>
+HTTP/2 multiplexes streams over one TCP connection, but a single lost TCP segment stalls the whole connection (TCP head-of-line blocking). HTTP/3 runs over QUIC/UDP, where each stream is independent, so one loss doesn't stall others.
+</details>
+
 ## Quiz
 <details>
 <summary>1. Which HTTP methods are idempotent, and why does that matter?</summary>

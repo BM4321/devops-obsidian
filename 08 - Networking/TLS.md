@@ -170,6 +170,69 @@ Often the **reverse proxy / load balancer / CDN terminates TLS** so the app serv
 - **mTLS in microservices** — mutual TLS where the client also presents a cert, used for service-to-service auth.
 - The 2021 ~25% IPv6/TLS stats aside, the big lesson: TLS moved from optional to *mandatory*. Every architecture should assume a TLS terminator exists and that all external edges are encrypted.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What does the TLS handshake accomplish, and why does it use asymmetric crypto to set up symmetric crypto?" Then explain perfect forward secrecy and why it matters.
+
+## Common Wrong Mental Models
+- **Wrong:** "TLS encrypts the whole connection with the server's public key."
+  **Correct:** TLS uses asymmetric crypto only to *authenticate* and to *exchange a session key*; the actual data is encrypted with a fast **symmetric** key established during the handshake.
+- **Wrong:** "A valid certificate means the site is trustworthy."
+  **Correct:** A certificate proves the server *is who it claims to be* (identity/authenticity), not that the content is safe. It's about encryption and identity, not content trust.
+- **Wrong:** "TLS and HTTPS are the same thing."
+  **Correct:** HTTPS is HTTP *over* TLS. TLS is the general encryption layer; HTTPS is its application to HTTP.
+- **Wrong:** "TLS 1.2 and 1.3 are basically the same."
+  **Correct:** TLS 1.3 is faster (1-RTT handshake, 0-RTT for repeat) and more secure (forces forward secrecy, AEAD ciphers, removes weak options).
+
+## Scenarios
+
+### Scenario 1: "The browser says the certificate is invalid"
+**Situation:** A user gets a certificate warning.
+
+**Reasoning:** The certificate chain isn't trusted — expired cert, wrong hostname (CN/SAN mismatch), self-signed, or an untrusted CA.
+
+**What you'd do:** Check the cert's validity dates, hostname, and issuer. For a real site, use a trusted CA (Let's Encrypt). For internal services, install the CA in the client's trust store. See [[Certificates]].
+
+### Scenario 2: "I need to encrypt traffic between two internal services"
+**Situation:** Service-to-service communication should be encrypted.
+
+**Reasoning:** Options: terminate TLS at a proxy, or use **mTLS** (mutual TLS) where both sides present certs — the standard for service-to-service auth.
+
+**What you'd do:** For internal, consider mTLS or a service mesh; at minimum, encrypt the transport. Don't assume the internal network is trusted.
+
+### Scenario 3: "Why is my HTTPS handshake slow on first load?"
+**Situation:** First connection is slow, subsequent are fast.
+
+**Reasoning:** The TLS handshake costs 1 RTT (TLS 1.3) or 2 RTTs (1.2) on top of TCP's handshake. Session resumption (session tickets) skips the full handshake on repeat connections.
+
+**What you'd do:** Enable session resumption; use HTTP/2 (which multiplexes over one TLS connection). This is why connection reuse matters.
+
+## Progressive Exercises
+1. **Beginner:** Use `curl -v https://example.com` and observe the TLS handshake (ClientHello, ServerHello, certificate).
+2. **Intermediate:** Inspect a site's certificate with `openssl s_client -connect example.com:443` — identify issuer, validity, and cipher suite.
+3. **Advanced:** Set up a self-signed cert and a local HTTPS server; observe the browser warning and how to trust it.
+4. **Engineering:** Design the TLS strategy for a service: where to terminate TLS (edge proxy vs app), how to handle internal service-to-service encryption, and how to manage cert rotation.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why does TLS use asymmetric crypto only for the handshake, not for the data?</summary>
+Asymmetric crypto is slow. TLS uses it to authenticate and exchange a symmetric session key, then encrypts the bulk data with fast symmetric crypto. This is the standard hybrid approach.
+</details>
+
+<details>
+<summary>2. What does a certificate actually prove, and what doesn't it prove?</summary>
+It proves the server's identity (that it holds the private key matching the cert, issued by a trusted CA for that hostname). It does NOT prove the content is safe or trustworthy.
+</details>
+
+<details>
+<summary>3. Why does perfect forward secrecy matter?</summary>
+With PFS (ephemeral ECDHE keys), each session's keys are unique and discarded. If the server's long-term private key leaks later, previously captured sessions can't be decrypted.
+</details>
+
+<details>
+<summary>4. Why is the first HTTPS connection slower than subsequent ones?</summary>
+The handshake costs RTTs (1 for TLS 1.3, 2 for 1.2) on top of TCP. Session resumption skips the full handshake on repeat connections, making them faster.
+</details>
+
 ## Quiz
 <details>
 <summary>1. What does the TLS handshake accomplish before any data is sent?</summary>

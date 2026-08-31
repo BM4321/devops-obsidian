@@ -183,6 +183,69 @@ When you run `curl https://www.youtube.com` from a VPS, the VPS:
 
 Because YouTube runs a CDN, the packet you send doesn't cross the ocean to the origin — it is absorbed by an edge server geographically near you. That is why the same site "feels fast" everywhere: **the architecture has moved the bytes closer to the user.** This is the single biggest lesson of Internet architecture for software architects: **latency is dominated by distance and hops, so you design the network to shorten the path, not to make the origin faster.**
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is the layered model of the internet, and why does layering let an app run unchanged over fiber, Wi-Fi, or satellite?" Then explain what BGP does and why a route hijack is dangerous.
+
+## Common Wrong Mental Models
+- **Wrong:** "The internet is one big network."
+  **Correct:** It's a *network of networks* — many autonomous systems (ASes) connected by BGP, each independently operated. There's no single authority.
+- **Wrong:** "Layers are just a way to organize documentation."
+  **Correct:** Layering is a real abstraction boundary: each layer provides a service to the one above and hides the details below. It's why swapping physical media doesn't change app code.
+- **Wrong:** "BGP is a routing protocol that finds the fastest path."
+  **Correct:** BGP exchanges *reachability* (which networks are reachable via which AS), based on policy, not speed. It's about reachability and policy, not shortest path.
+- **Wrong:** "The internet has a central controller that can stop attacks."
+  **Correct:** It's decentralized; there's no single authority to stop a BGP hijack or take down a network. This is why BGP security matters.
+
+## Scenarios
+
+### Scenario 1: "Traffic to my site suddenly goes to the wrong place"
+**Situation:** Users report your site is unreachable or serving wrong content.
+
+**Reasoning:** This could be a **BGP route hijack** — an AS incorrectly announces routes for your IPs, diverting traffic. It can black-hole or misdeliver.
+
+**What you'd do:** Check BGP route announcements (e.g., via a looking glass), contact your upstream/registrar, and use RPKI/ROA to secure your prefixes. This is an internet-level incident, not an app bug.
+
+### Scenario 2: "Why does my app work on both Wi-Fi and cellular without changes?"
+**Situation:** The same app runs over different physical media.
+
+**Reasoning:** The layered model hides the data-link/physical layers behind IP. The app only uses TCP/UDP+IP; the stack handles whatever media carries the packets.
+
+**What you'd do:** Nothing — this is the point of layering. It's why you can write one app and run it anywhere.
+
+### Scenario 3: "I need to understand where my traffic goes"
+**Situation:** You want to see the path to a host.
+
+**Reasoning:** `traceroute` shows the hops (routers/ASes) your packets traverse.
+
+**What you'd do:** `traceroute example.com` to observe the path and identify where latency or loss appears.
+
+## Progressive Exercises
+1. **Beginner:** Use `traceroute` to a host and identify the hops.
+2. **Intermediate:** Map each protocol (HTTP, TCP, IP, Ethernet) to its layer.
+3. **Advanced:** Explain why a change in physical media (fiber→satellite) doesn't require app changes, using the layered model.
+4. **Engineering:** Explain how a BGP route hijack works and what mitigations (RPKI/ROA) exist.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why does layering let an app run unchanged over different physical media?</summary>
+Each layer provides a service to the one above and hides details below. The app uses only TCP/UDP+IP; the stack handles whatever media carries the packets, so lower layers can be swapped freely.
+</details>
+
+<details>
+<summary>2. What is a BGP route hijack and why can't a central authority stop it?</summary>
+An AS incorrectly announces routes for another's IPs, diverting traffic. The internet is decentralized with no single authority, so there's no central controller to stop it — hence RPKI/ROA and vigilance.
+</details>
+
+<details>
+<summary>3. Why is BGP about reachability/policy, not speed?</summary>
+BGP exchanges which networks are reachable via which AS, based on operator policy (peering, cost, agreements) — not shortest path. It determines reachability, not optimal routing.
+</details>
+
+<details>
+<summary>4. Name the layer of HTTP, TCP, IP, and Ethernet.</summary>
+HTTP → application; TCP → transport; IP → network; Ethernet → data link.
+</details>
+
 ## Quiz
 
 <details>

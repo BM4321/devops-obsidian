@@ -169,6 +169,69 @@ Password never stored in plaintext anywhere. It crosses the wire only over TLS; 
 
 **2016 LinkedIn breach.** ~117 million email/password pairs leaked. LinkedIn had stored passwords as **unsalted SHA-1** — a fast hash with no salt. Because it was fast, attackers cracked a large fraction offline on GPUs; because it was unsalted, identical passwords produced identical hashes, and precomputed lookup data made recovery trivial. Contrast the modern practice: Argon2id with per-user salt and a ~100-300ms cost. The same leaked *hash database* today would be dramatically harder to crack — most passwords would require an infeasible amount of GPU time per guess, and no rainbow table would apply because of the salt. This is precisely why password hashing is a "how" that matters as much as "whether."
 
+## Explain It Yourself
+> Without looking at the note, explain: "Why must passwords use a slow, salted hash (bcrypt/argon2) instead of a fast hash like SHA-256?" Then explain what a salt does and why per-user salt matters.
+
+## Common Wrong Mental Models
+- **Wrong:** "Any hash is fine for passwords."
+  **Correct:** Fast hashes (SHA-256) let attackers brute-force millions of guesses/sec and are vulnerable to rainbow tables. Use a **slow, salted** KDF (bcrypt/argon2) so each guess is expensive and unique per user.
+- **Wrong:** "A salt is a secret."
+  **Correct:** A salt is **not secret** — it's a per-user random value stored with the hash. Its job is to make each user's hash unique, defeating rainbow tables and identical-password correlation. It doesn't need to be hidden.
+- **Wrong:** "Encryption is a good way to store passwords."
+  **Correct:** Encryption is reversible (with a key). If the key is stolen, plaintext is recovered. Hashing is one-way — the right choice for verification.
+- **Wrong:** "Hashing choice is an implementation detail."
+  **Correct:** It's a security boundary. A bad choice turns a DB leak into a mass account compromise.
+
+## Scenarios
+
+### Scenario 1: "A DB leak exposed all password hashes"
+**Situation:** Passwords stored as unsalted SHA-256; attackers cracked most.
+
+**Reasoning:** Fast, unsalted hashes are brute-forceable and rainbow-table vulnerable.
+
+**What you'd do:** Migrate to bcrypt/argon2 with per-user salts, force password reset, add MFA, and login rate limiting.
+
+### Scenario 2: "Two users with the same password have the same hash"
+**Situation:** Identical hashes reveal identical passwords.
+
+**Reasoning:** No per-user salt.
+
+**What you'd do:** Add a unique random salt per user so identical passwords produce different hashes.
+
+### Scenario 3: "I need to verify a login"
+**Situation:** Check a submitted password.
+
+**Reasoning:** You can't reverse the hash; you recompute it with the stored salt and compare.
+
+**What you'd do:** Use the KDF's verify function (e.g., bcrypt.checkpw) with the stored salt/hash. Never compare plaintext.
+
+## Progressive Exercises
+1. **Beginner:** Hash a password with bcrypt and verify it.
+2. **Intermediate:** Demonstrate why per-user salt matters (two users, same password, different hashes).
+3. **Advanced:** Reproduce the unsalted-hash failure and migrate to salted slow hashing.
+4. **Engineering:** Design the password storage for a chat app: bcrypt/argon2, per-user salt, and login rate limiting.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why is a slow, salted hash required instead of a fast hash like SHA-256?</summary>
+Fast hashes let attackers brute-force millions of guesses/sec and are vulnerable to rainbow tables. A slow, salted hash makes each guess expensive and unique per user.
+</details>
+
+<details>
+<summary>2. What does a salt do, and why is it not a secret?</summary>
+It's a per-user random value stored with the hash, making each user's hash unique — defeating rainbow tables and identical-password correlation. It doesn't need to be hidden; its job is uniqueness, not secrecy.
+</details>
+
+<details>
+<summary>3. Why is encryption wrong for passwords?</summary>
+Encryption is reversible with a key — if the key is stolen, plaintext is recovered. Hashing is one-way, the correct choice for verification.
+</details>
+
+<details>
+<summary>4. Why is hashing choice a security boundary?</summary>
+A bad choice (fast, unsalted) turns a DB leak into a mass account compromise. A slow, salted hash makes the leak much less damaging.
+</details>
+
 ## Quiz
 
 <details>

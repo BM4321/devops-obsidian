@@ -211,6 +211,69 @@ DELETE /conversations/{cid}/messages/{mid} → 204
 
 Because the endpoints were uniform and stateless, the app could add a read replica and an HTTP cache in front without touching clients. The 403/404/409 split let the mobile app render precise states ("not a member" vs "conversation gone" vs "duplicate"). That uniformity is the entire point of REST.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What are the six REST constraints, and why does statelessness matter most for scale?" Then explain why a uniform interface (resources + methods + status codes) is the entire point of REST.
+
+## Common Wrong Mental Models
+- **Wrong:** "REST means 'JSON over HTTP'."
+  **Correct:** REST is a set of **architectural constraints** (client-server, stateless, cacheable, uniform interface, layered, resource representation). JSON over HTTP is a common *implementation*, not the definition.
+- **Wrong:** "REST is a protocol."
+  **Correct:** REST is an *architectural style* built on HTTP. It's a set of design constraints, not a wire protocol.
+- **Wrong:** "Every endpoint should be a verb (getUser, createOrder)."
+  **Correct:** REST uses **resources** (nouns) + HTTP methods (verbs). `GET /users/1`, `POST /orders`. Verb-in-URL is an RPC-style anti-pattern.
+- **Wrong:** "Statelessness means the server stores no state at all."
+  **Correct:** It means **no per-client session state on the server** — each request is self-contained. The server can still store resources; it just doesn't remember the client between requests.
+
+## Scenarios
+
+### Scenario 1: "The API uses verbs in URLs and POST for everything"
+**Situation:** Endpoints like `POST /getUser`, `POST /createOrder`.
+
+**Reasoning:** This is RPC-style, not REST. It loses the uniform interface (methods + status codes) that makes caching, retries, and client logic predictable.
+
+**What you'd do:** Model resources (nouns) and use HTTP methods: `GET /users/1`, `POST /orders`. Use status codes to convey outcome.
+
+### Scenario 2: "I need to scale the API horizontally"
+**Situation:** The API needs to scale out.
+
+**Reasoning:** Statelessness is what enables it — any node can serve any request without sticky sessions.
+
+**What you'd do:** Keep the API stateless (no server-side session); put state in the client (tokens) or a shared store. This is why statelessness matters most for scale.
+
+### Scenario 3: "Clients can't tell what went wrong"
+**Situation:** The API returns 200 with an error in the body.
+
+**Reasoning:** This breaks the uniform interface — clients/proxies/monitoring can't detect failure from the status code.
+
+**What you'd do:** Return the correct 4xx/5xx status with a structured error body. See [[API Design]].
+
+## Progressive Exercises
+1. **Beginner:** Design a REST resource model for a chat app (users, rooms, messages) with correct methods and status codes.
+2. **Intermediate:** Refactor a verb-in-URL RPC-style API into REST resources.
+3. **Advanced:** Add caching (ETag/304) to a REST endpoint and verify clients use it.
+4. **Engineering:** Design a REST API that can scale horizontally (stateless) and be cached, justifying each constraint.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why does statelessness matter most for scale?</summary>
+No per-client server session means any node can serve any request, enabling horizontal scale-out and load balancing without sticky sessions.
+</details>
+
+<details>
+<summary>2. Why is 'verb in URL' an anti-pattern?</summary>
+It's RPC-style, not REST. REST uses resources (nouns) + HTTP methods (verbs), which gives a uniform interface that makes caching, retries, and client logic predictable.
+</details>
+
+<details>
+<summary>3. What does 'stateless' actually mean in REST?</summary>
+No per-client session state on the server — each request is self-contained. The server can still store resources; it just doesn't remember the client between requests.
+</details>
+
+<details>
+<summary>4. Why is returning 200 with an error body a problem?</summary>
+It breaks the uniform interface — clients, proxies, and monitoring can't detect failure from the status code. Return the correct 4xx/5xx with a structured error body.
+</details>
+
 ## Quiz
 
 <details>

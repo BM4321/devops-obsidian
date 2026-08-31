@@ -144,6 +144,69 @@ flowchart LR
 ## Case Study
 The chat app uses a message queue to decouple the message-write path from the notification path. When a message is sent, the API enqueues a notification task and returns immediately. A consumer pulls it, and because the notification provider is flaky, it retries with backoff and sends the provider result to a DLQ if it fails permanently. Redelivery is safe because the consumer dedupes by the message ID. The queue's bounded depth + rejection protects the worker from overload ([[Backpressure]]).
 
+## Explain It Yourself
+> Without looking at the note, explain: "What problem does a message queue solve, and why can a consumer crash cause a message to be delivered twice?" Then explain why a bounded queue is important.
+
+## Common Wrong Mental Models
+- **Wrong:** "A queue guarantees exactly-once delivery."
+  **Correct:** A consumer can crash *after* processing but *before* acknowledging — the queue redelivers, so the side effect can happen twice. True exactly-once is impossible in practice; at-least-once + **idempotency** (dedupe) is the standard approach.
+- **Wrong:** "An unbounded queue is fine."
+  **Correct:** It grows memory until the process crashes or slows everything. A bounded queue rejects or blocks the producer (backpressure) — the signal the consumer can't keep up.
+- **Wrong:** "A queue is just a buffer."
+  **Correct:** It **decouples** producers from consumers (async, retries, DLQ), smooths load, and provides durability — not just buffering.
+- **Wrong:** "Queues and pub-sub are the same."
+  **Correct:** A queue uses **competing consumers** (each message to one worker); pub-sub uses **fan-out** (each message to all subscribers).
+
+## Scenarios
+
+### Scenario 1: "A notification was sent twice"
+**Situation:** A consumer crashed after processing but before acking; the message redelivered.
+
+**Reasoning:** At-least-once delivery — the side effect happened twice.
+
+**What you'd do:** Make the consumer **idempotent** (dedupe by message ID) so redelivery has no effect. See the Quiz above.
+
+### Scenario 2: "The queue grows without bound and the worker dies"
+**Situation:** Producers outpace consumers; memory grows.
+
+**Reasoning:** Unbounded queue.
+
+**What you'd do:** Bound the queue — reject or block the producer (backpressure) so the system slows rather than accumulates. See [[Backpressure]].
+
+### Scenario 3: "A flaky provider fails permanently"
+**Situation:** A notification provider keeps failing.
+
+**Reasoning:** Retries with backoff eventually exhaust.
+
+**What you'd do:** Send the failed message to a **DLQ** (dead-letter queue) for inspection, rather than retrying forever.
+
+## Progressive Exercises
+1. **Beginner:** Explain the difference between a queue and pub-sub.
+2. **Intermediate:** Implement a consumer that dedupes by message ID (idempotency).
+3. **Advanced:** Add a bounded queue with backpressure and a DLQ for permanent failures.
+4. **Engineering:** Design the queue usage for a chat app: decouple write from notification, retries, DLQ, and backpressure.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why can a message be delivered twice, and how do you approximate exactly-once?</summary>
+A consumer can crash after processing but before acknowledging — the queue redelivers, so the side effect can happen twice. To approximate exactly-once you add idempotency: dedupe by a message key so the second delivery has no effect. True exactly-once is impossible in practice; at-least-once + dedupe is standard.
+</details>
+
+<details>
+<summary>2. Why is a bounded queue important?</summary>
+An unbounded queue grows memory until the process crashes or slows everything. Bounded queues reject new messages (producer gets an error) or block the producer (backpressure) — the signal the consumer can't keep up.
+</details>
+
+<details>
+<summary>3. What's the difference between a queue and pub-sub?</summary>
+A queue uses competing consumers (each message to one worker for load balancing). Pub-sub uses fan-out (each message to all subscribers). Queue = route to one; pub-sub = broadcast to many.
+</details>
+
+<details>
+<summary>4. What is a DLQ and when do you use it?</summary>
+A dead-letter queue for messages that fail permanently after retries. It lets you inspect and handle them rather than retrying forever.
+</details>
+
 ## Quiz
 <details>
 <summary>Answer</summary>

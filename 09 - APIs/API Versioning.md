@@ -183,6 +183,69 @@ Because both versions hit the same data, the backend can serve both while consum
 
 The chat app learned this the hard way. V1 message format used `{text, ts}`. A feature needed renaming `text` → `body`. The team wanted to just rename it (one `grep` seemed safe) — but a partner integration and 3-month-old app versions broke, silently showing `undefined`. Fix: new `v2` endpoint with `body` and `edited_at`, `v1` frozen, `Deprecation` header added with a 6-month migration window, and contract tests locking both. Now the rule is: **renames, removals, type changes → new version; additions → same version.**
 
+## Explain It Yourself
+> Without looking at the note, explain: "What counts as a breaking change vs an additive change, and why does that distinction drive versioning?" Then explain the tradeoff between URL versioning and header versioning.
+
+## Common Wrong Mental Models
+- **Wrong:** "Any change to the API needs a new version."
+  **Correct:** **Additive** changes (new optional param, new field, new endpoint) fit within the current version. Only **breaking** changes (renames, removals, type changes, changed semantics) need a new version.
+- **Wrong:** "Renaming a field is a safe, small change."
+  **Correct:** It's **breaking** — old clients reading `text` get `undefined`. Renames/removals/type changes require a new version and a migration window.
+- **Wrong:** "Versioning is just about the URL."
+  **Correct:** Versioning is a *contract* decision. URL (`/v2/`) is common and explicit; header/negotiation versioning is another approach. The key is a clear, communicated contract.
+- **Wrong:** "You can drop old versions immediately."
+  **Correct:** Consumers need a **migration window** (deprecation header, timeline). Freeze old versions, don't delete them abruptly.
+
+## Scenarios
+
+### Scenario 1: "I want to rename a field"
+**Situation:** Rename `text` → `body` in the message format.
+
+**Reasoning:** This is **breaking** — old clients break silently.
+
+**What you'd do:** Add a `v2` endpoint with `body`; freeze `v1`; add a `Deprecation` header with a migration window; lock both with contract tests. See the Case Study above.
+
+### Scenario 2: "I want to add an optional field"
+**Situation:** Add `?include=members` or a new optional field.
+
+**Reasoning:** This is **additive** — old clients don't send it and get the old default.
+
+**What you'd do:** Add it within the current version. No new version needed.
+
+### Scenario 3: "Old app versions break after a change"
+**Situation:** A 3-month-old app version shows `undefined`.
+
+**Reasoning:** A breaking change was made without versioning/migration.
+
+**What you'd do:** Restore the old contract (or add a versioned endpoint), and adopt the rule: renames/removals/type changes → new version; additions → same version.
+
+## Progressive Exercises
+1. **Beginner:** Classify a list of API changes as breaking or additive.
+2. **Intermediate:** Add a versioned endpoint (`/v2/`) for a breaking change and freeze `v1`.
+3. **Advanced:** Design a deprecation/migration policy (headers, timeline) and contract tests for both versions.
+4. **Engineering:** Design the versioning strategy for a public API with external consumers, balancing evolution and stability.
+
+## Reasoning Quiz
+<details>
+<summary>1. Is adding an optional query param a breaking change?</summary>
+No — it's additive. Old clients don't send it and get the old default; new clients opt in. Additive changes fit within the current version.
+</details>
+
+<details>
+<summary>2. Why is renaming a field breaking, and what must you do?</summary>
+Old clients reading the old name get undefined — it breaks silently. Renames/removals/type changes need a new version, a frozen old version, and a migration window.
+</details>
+
+<details>
+<summary>3. Why can't you drop an old version immediately?</summary>
+Consumers need time to migrate. Freeze old versions, add a Deprecation header, and give a migration window before removal.
+</details>
+
+<details>
+<summary>4. What's the tradeoff between URL versioning and header versioning?</summary>
+URL (/v2/) is explicit, cacheable, and easy to debug, but clutters URLs and can proliferate. Header/negotiation versioning keeps URLs clean but is less visible and harder to cache/diagnose. Choose based on your consumers and tooling.
+</details>
+
 ## Quiz
 
 <details>

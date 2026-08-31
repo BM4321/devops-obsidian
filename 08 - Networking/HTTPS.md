@@ -153,6 +153,69 @@ The public edge does TLS termination and caching; internal links may add mTLS fo
 ## Case Study
 **Let's Encrypt + ACME** turned HTTPS from an expensive, manual chore into an automated default, and now most of the web is encrypted. In an enterprise, the architecture is: CDN/reverse proxy terminates TLS at the edge, free automated certs via ACME, hostname+SNI routing, and mTLS internally. The lesson: HTTPS is the **assumed default posture**; building it in from the start avoids painful retrofits.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What does HTTPS add to HTTP, and why is it common to terminate TLS at a reverse proxy rather than the app server?"
+
+## Common Wrong Mental Models
+- **Wrong:** "HTTPS is a different protocol from HTTP."
+  **Correct:** HTTPS is HTTP *inside* a TLS connection. The HTTP messages are unchanged; TLS adds encryption, integrity, and authentication around them.
+- **Wrong:** "HTTPS encrypts the URL path and hostname."
+  **Correct:** The path and query are encrypted, but the **hostname** is visible in the TLS SNI (and DNS), and the IP/port are visible. HTTPS hides content, not all metadata.
+- **Wrong:** "TLS termination must happen at the app server."
+  **Correct:** It's common (and often better) to terminate TLS at a reverse proxy/CDN/load balancer — centralizing cert management and offloading crypto.
+- **Wrong:** "HTTPS is optional for internal services."
+  **Correct:** Even internal traffic should be encrypted (defense in depth); the internal network isn't automatically trusted.
+
+## Scenarios
+
+### Scenario 1: "I need HTTPS on my site"
+**Situation:** A site is served over HTTP; you need HTTPS.
+
+**Reasoning:** Use a trusted CA. Let's Encrypt + ACME automates cert issuance/renewal.
+
+**What you'd do:** Configure a reverse proxy ([[Reverse Proxy]]) to terminate TLS, obtain a cert via ACME (e.g., certbot), and redirect HTTP→HTTPS. See [[Certificates]].
+
+### Scenario 2: "One server hosts many domains — which cert does it use?"
+**Situation:** Multiple hostnames on one IP.
+
+**Reasoning:** The server needs **SNI** — the client sends the hostname in the TLS ClientHello so the server picks the right cert.
+
+**What you'd do:** Ensure the TLS terminator supports SNI and has a cert per hostname. This is standard for virtual hosting.
+
+### Scenario 3: "Why is my app server not doing TLS?"
+**Situation:** You see TLS terminated at the proxy, app server on plain HTTP internally.
+
+**Reasoning:** This is a common, valid architecture — the proxy terminates TLS, and internal traffic is HTTP (or mTLS for higher security). It centralizes cert management and offloads crypto.
+
+**What you'd do:** Keep TLS at the edge; for internal service-to-service, consider mTLS if the internal network isn't trusted.
+
+## Progressive Exercises
+1. **Beginner:** Use `curl -v https://example.com` and observe the TLS handshake and the `https://` scheme.
+2. **Intermediate:** Set up a local HTTPS server with a self-signed cert; observe the browser warning and how to trust it.
+3. **Advanced:** Configure a reverse proxy to terminate TLS with a Let's Encrypt cert and redirect HTTP→HTTPS.
+4. **Engineering:** Design the TLS posture for a service: where to terminate, how to manage cert rotation, and whether to use mTLS internally.
+
+## Reasoning Quiz
+<details>
+<summary>1. What metadata does HTTPS still expose, and why does that matter?</summary>
+The hostname (via SNI and DNS) and the IP/port are visible, plus message sizes/timing. HTTPS encrypts content but not all metadata — relevant for privacy and traffic analysis.
+</details>
+
+<details>
+<summary>2. Why is SNI needed when one IP hosts many domains?</summary>
+The server must know which hostname the client wants to pick the correct certificate. SNI carries the hostname in the TLS ClientHello, enabling multiple certs on one address.
+</details>
+
+<details>
+<summary>3. Why terminate TLS at a reverse proxy instead of the app?</summary>
+It centralizes cert management/renewal, offloads the crypto handshake CPU, enables edge caching/compression, and keeps app servers simpler — especially behind a CDN/LB.
+</details>
+
+<details>
+<summary>4. Is HTTPS 'optional' for internal services? Why or why not?</summary>
+No — defense in depth. The internal network isn't automatically trusted; encrypting internal traffic (or using mTLS) limits blast radius if the network is compromised.
+</details>
+
 ## Quiz
 <details>
 <summary>1. What exactly does HTTPS add to plain HTTP?</summary>

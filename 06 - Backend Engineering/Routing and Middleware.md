@@ -118,6 +118,69 @@ In a chat app, middleware handles: **CORS** (browser clients), **auth** (verify 
 ## Case Study
 A chat app added a rate-limit middleware *after* the auth middleware but *before* the handler — correct. But they also added a logging middleware that serialized the full request body to JSON. Under load, the event loop blocked on JSON serialization of large message bodies, and P95 latency spiked. Fix: log only method, path, status, and duration — never the body. Latency returned to normal.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is middleware, and why does ordering matter?" Then explain why CORS middleware must run before auth middleware.
+
+## Common Wrong Mental Models
+- **Wrong:** "Middleware ordering doesn't matter."
+  **Correct:** Ordering is critical — each middleware wraps the next. CORS must run before auth (preflight OPTIONS has no token); rate limiting needs auth to identify the user; logging should be cheap.
+- **Wrong:** "Middleware is just for cross-cutting concerns like logging."
+  **Correct:** It's the right place for auth, rate limiting, CORS, request-size caps, and correlation IDs — but it's also a place to introduce latency if you do heavy work (e.g., serializing bodies).
+- **Wrong:** "Logging the request body is harmless."
+  **Correct:** Serializing large bodies in a logging middleware blocks the event loop and can leak sensitive data. Log method, path, status, duration — never the body.
+- **Wrong:** "All middleware should run for every request."
+  **Correct:** Some middleware (e.g., CORS preflight handling) is cheap and universal; others (auth) may be skipped for public routes. Design ordering and scope deliberately.
+
+## Scenarios
+
+### Scenario 1: "CORS preflight is rejected"
+**Situation:** Browser requests fail with a CORS error.
+
+**Reasoning:** Auth middleware runs before CORS, so the preflight OPTIONS (no token) is rejected.
+
+**What you'd do:** Run CORS before auth so preflight is answered correctly. See the Quiz above.
+
+### Scenario 2: "Rate limiting doesn't work per-user"
+**Situation:** Rate limiting can't identify the user.
+
+**Reasoning:** Rate-limit middleware runs before auth, so it can't see the user identity.
+
+**What you'd do:** Order auth before rate limiting so the limiter can key on the authenticated user.
+
+### Scenario 3: "P95 latency spiked after adding logging"
+**Situation:** A logging middleware serializes the full request body.
+
+**Reasoning:** JSON serialization of large bodies blocks the event loop.
+
+**What you'd do:** Log only method, path, status, and duration — never the body. See the Case Study above.
+
+## Progressive Exercises
+1. **Beginner:** Add a logging middleware and observe the request/response flow.
+2. **Intermediate:** Add CORS + auth middleware and verify preflight works (CORS before auth).
+3. **Advanced:** Reproduce the body-serialization latency spike and fix it.
+4. **Engineering:** Design the middleware ordering for a chat API (CORS, JWT auth, per-user rate limiting, logging with correlation IDs, request-size cap) and justify each position.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why must CORS middleware run before auth middleware?</summary>
+CORS must answer browser preflight OPTIONS requests, which carry no auth token. If auth ran first, it would reject the preflight and the browser would never send the real request.
+</details>
+
+<details>
+<summary>2. Why must auth run before per-user rate limiting?</summary>
+The rate limiter needs the user identity to key on. If it runs before auth, it can't identify the user and can only do IP-based limiting.
+</details>
+
+<details>
+<summary>3. Why is logging the request body a bad idea?</summary>
+Serializing large bodies blocks the event loop (latency) and can leak sensitive data. Log method, path, status, and duration only.
+</details>
+
+<details>
+<summary>4. What breaks if you swap CORS and auth middleware?</summary>
+Preflight OPTIONS (no token) gets rejected by auth, so the browser never sends the real request — CORS errors everywhere.
+</details>
+
 ## Quiz
 <details>
 <summary>Why must CORS middleware generally run before auth middleware?</summary>

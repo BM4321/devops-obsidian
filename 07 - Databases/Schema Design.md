@@ -168,6 +168,69 @@ The ORM lets you design the schema in code and migrate it ([[Migrations]]).
 ## Case Study
 The chat app's schema: `users`, `rooms`, `room_members` (N:N), `messages`. Choosing `room_id + created_at` as the message access pattern drove the index. `ON DELETE CASCADE` on `room_id` cleans messages when a room is deleted. The composite membership PK `(room_id, user_id)` prevents duplicate memberships at the DB level.
 
+## Explain It Yourself
+> Without looking at the note, explain: "How do you model 1-to-many and many-to-many relationships in a relational schema, and why does the foreign key go on the 'many' side?" Then explain when you'd choose UUID over an auto-increment integer primary key.
+
+## Common Wrong Mental Models
+- **Wrong:** "A 1-to-many relationship can put the key on either side."
+  **Correct:** The foreign key must go on the **many** side. Each "many" row points at its one parent; putting it on the "one" side would require a list (violating atomic values and unenforceable).
+- **Wrong:** "A many-to-many relationship is modeled with a foreign key on one table."
+  **Correct:** It needs a **junction/join table** (e.g., `room_members`) with composite keys referencing both sides.
+- **Wrong:** "Auto-increment integers are always the best primary key."
+  **Correct:** Integers are compact/cache-friendly but enumerable and collision-prone on merge. UUIDs give global uniqueness and non-enumerability at the cost of size/locality. Choose by need.
+- **Wrong:** "Schema design is just about tables and columns."
+  **Correct:** It's about modeling relationships, choosing keys, and designing indexes around the *access patterns* — the queries that will actually run.
+
+## Scenarios
+
+### Scenario 1: "I need to model users in many rooms"
+**Situation:** A user can be in many rooms; a room has many users.
+
+**Reasoning:** This is many-to-many — it needs a junction table.
+
+**What you'd do:** Create `room_members(room_id, user_id)` with a composite PK `(room_id, user_id)` to prevent duplicate memberships at the DB level. See the Case Study above.
+
+### Scenario 2: "Deleting a room leaves orphaned messages"
+**Situation:** Messages remain after a room is deleted.
+
+**Reasoning:** The FK from messages to rooms needs a delete behavior.
+
+**What you'd do:** Use `ON DELETE CASCADE` on `room_id` so messages are cleaned up when a room is deleted.
+
+### Scenario 3: "I need IDs that are safe to merge across databases"
+**Situation:** Data from multiple sources must be combined without collisions.
+
+**Reasoning:** Auto-increment integers collide on merge.
+
+**What you'd do:** Use **UUID** primary keys for global uniqueness. See the Quiz above.
+
+## Progressive Exercises
+1. **Beginner:** Model a 1-to-many (users → messages) and a many-to-many (users ↔ rooms) relationship; verify the FK placement.
+2. **Intermediate:** Add `ON DELETE CASCADE` and verify cleanup; test the composite PK prevents duplicates.
+3. **Advanced:** Compare integer vs UUID primary keys for a given workload (size, index locality, merge safety).
+4. **Engineering:** Design the full schema for a chat app (users, rooms, members, messages) with keys, FKs, and indexes driven by access patterns.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why must a 1-to-many relationship put the FK on the many side?</summary>
+Each "many" row points at its one parent. Putting it on the "one" side would require a list of keys, violating atomic values and unenforceable. So messages.user_id references users.id.
+</details>
+
+<details>
+<summary>2. How do you model many-to-many, and how do you prevent duplicates?</summary>
+With a junction table (room_members) and a composite primary key (room_id, user_id), which prevents duplicate memberships at the DB level.
+</details>
+
+<details>
+<summary>3. When should you use UUID instead of an auto-increment integer PK?</summary>
+When you need global uniqueness across databases (merge/export safe), non-enumerable IDs for security, or offline client ID generation. Integers are more compact/cache-friendly but enumerable and collision-prone on merge.
+</details>
+
+<details>
+<summary>4. Why should schema design be driven by access patterns?</summary>
+Because indexes and even table structure exist to serve the queries that will actually run. Designing around access patterns (e.g., room_id + created_at for recent messages) makes the schema performant, not just 'correct'.
+</details>
+
 ## Quiz
 <details>
 <summary>When should you use UUID instead of an auto-increment integer primary key?</summary>

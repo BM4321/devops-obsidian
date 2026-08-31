@@ -170,6 +170,69 @@ Each service reads only its own secrets; rotation happens centrally; every read 
 
 **The 2019 Capital One breach.** A misconfigured **web application firewall (WAF)** role had over-broad permissions that let an external attacker assume a role and read an S3 bucket of stored data. This is a *least-privilege and secrets-management* failure in the cloud identity sense: a single service account had far more permission than it needed, with no rotation and no least privilege, so one misconfiguration exposed terabytes. The lesson generalizes to secrets: **grant the minimum, rotate, and audit**. Had the WAF role been least-privileged and its credentials rotatable/audited, the blast radius would have been tiny.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is a secret, and why must secrets never be committed to the repository?" Then explain the difference between environment variables, a secrets manager, and encryption at rest.
+
+## Common Wrong Mental Models
+- **Wrong:** "Committing a secret is fine if I remove it later."
+  **Correct:** Once committed, the secret is in **history and all clones** — removing it later doesn't un-leak it. You must rotate/revoke it. See [[Git/Recovery/Reset, Restore, Revert]] and [[Git/Collaboration/Push]].
+- **Wrong:** "Environment variables are a secure way to store secrets."
+  **Correct:** Env vars are better than hardcoding, but they're visible to anyone with process access and can leak into logs. For production, use a **secrets manager** with access control and rotation.
+- **Wrong:** "Encryption at rest is enough."
+  **Correct:** Encryption protects data at rest, but the *key* is itself a secret that must be managed. Secrets management is about controlling access and rotation, not just encryption.
+- **Wrong:** "Secrets management is only about passwords."
+  **Correct:** It covers API keys, DB credentials, tokens, private keys, and any sensitive value — anything that grants access.
+
+## Scenarios
+
+### Scenario 1: "A secret was committed to the repo"
+**Situation:** An API key is in a commit.
+
+**Reasoning:** It's in history and all clones; removing it doesn't un-leak it.
+
+**What you'd do:** **Rotate/revoke** the secret immediately. If it's pushed, revert + rotate; optionally scrub history with filter-repo (with coordination).
+
+### Scenario 2: "Secrets are hardcoded in the app"
+**Situation:** DB credentials in source code.
+
+**Reasoning:** Anyone with repo access has the credentials.
+
+**What you'd do:** Move secrets to environment variables or a secrets manager; never hardcode.
+
+### Scenario 3: "I need to rotate a secret"
+**Situation:** A credential must be rotated.
+
+**Reasoning:** Rotation requires a secrets manager or a coordinated process.
+
+**What you'd do:** Use a secrets manager with rotation; ensure the app reads secrets at runtime, not baked into the image.
+
+## Progressive Exercises
+1. **Beginner:** Identify all secrets in a sample app and move them to env vars.
+2. **Intermediate:** Set up a secrets manager and have the app read secrets at runtime.
+3. **Advanced:** Simulate a committed-secret incident and execute the rotation + (optionally) history scrub.
+4. **Engineering:** Design the secrets management strategy for a chat app: what's a secret, where it lives, access control, and rotation.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why is committing a secret dangerous even if you remove it later?</summary>
+It's in history and all clones. Removing it later doesn't un-leak it — you must rotate/revoke the secret.
+</details>
+
+<details>
+<summary>2. Why aren't environment variables a complete secrets solution?</summary>
+They're better than hardcoding, but visible to anyone with process access and can leak into logs. Production needs a secrets manager with access control and rotation.
+</details>
+
+<details>
+<summary>3. Why is encryption at rest not enough for secrets?</summary>
+The encryption key is itself a secret that must be managed. Secrets management is about controlling access and rotation, not just encryption.
+</details>
+
+<details>
+<summary>4. What counts as a secret?</summary>
+API keys, DB credentials, tokens, private keys, and any sensitive value that grants access — not just passwords.
+</details>
+
 ## Quiz
 
 <details>

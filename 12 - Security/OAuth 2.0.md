@@ -221,6 +221,69 @@ The client and resource server are often *different* applications; the authoriza
 
 **Google Sign-In on a third-party chat app.** The chat app (client) redirects the user to Google's authorization server. The user authenticates to Google and approves "read your email address and profile" (scope `openid email profile`). Google redirects back with an authorization code; the app exchanges it (with PKCE) for tokens. The app can now call Google's API *only* for profile/email — it cannot read the user's emails, cannot delete their Drive files, and cannot act after the user revokes the consent in their Google account. Google never revealed the user's Google password to the chat app. This is delegated authorization in action.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What problem does OAuth 2.0 solve, and what are the four roles?" Then explain the authorization code flow and why the client never sees the user's password.
+
+## Common Wrong Mental Models
+- **Wrong:** "OAuth is a way to log users in."
+  **Correct:** OAuth 2.0 is an **authorization** framework — it grants a client *scoped access* to a user's resources without sharing the password. Login (identity) is OIDC's job ([[OpenID Connect]]).
+- **Wrong:** "The client sees the user's password."
+  **Correct:** In the authorization code flow, the user authenticates with the **authorization server**, not the client. The client gets an authorization code, then a token — never the password.
+- **Wrong:** "OAuth tokens are the same as user sessions."
+  **Correct:** OAuth tokens grant scoped access to resources; they're not a general user session. They have scopes, expiry, and are tied to a specific client.
+- **Wrong:** "OAuth is a single flow."
+  **Correct:** OAuth 2.0 has multiple grant types (authorization code, client credentials, etc.) for different scenarios (user delegation vs machine-to-machine).
+
+## Scenarios
+
+### Scenario 1: "A third-party app wants access to a user's data"
+**Situation:** An app wants to read a user's profile without the password.
+
+**Reasoning:** This is OAuth's purpose — scoped, delegated authorization.
+
+**What you'd do:** Use the **authorization code flow**: the user authenticates with the auth server, grants scopes, and the client gets a token. The client never sees the password.
+
+### Scenario 2: "A service needs to call another service"
+**Situation:** Machine-to-machine access.
+
+**Reasoning:** No user is involved.
+
+**What you'd do:** Use the **client credentials** grant — the client authenticates directly and gets a token.
+
+### Scenario 3: "I need to know who the user is, not just grant access"
+**Situation:** Login/identity is needed.
+
+**Reasoning:** OAuth grants access; identity is OIDC.
+
+**What you'd do:** Use **OpenID Connect** on top of OAuth to get an ID token with identity claims. See [[OpenID Connect]].
+
+## Progressive Exercises
+1. **Beginner:** Identify the four OAuth roles in a real flow.
+2. **Intermediate:** Walk through the authorization code flow and identify where the password is (and isn't) used.
+3. **Advanced:** Implement a client using the authorization code flow against a provider.
+4. **Engineering:** Design the OAuth strategy for a chat app supporting third-party login and scoped access.
+
+## Reasoning Quiz
+<details>
+<summary>1. What problem does OAuth 2.0 solve, and what does it NOT do?</summary>
+It grants a client scoped access to a user's resources without sharing the password (authorization). It does NOT provide identity/login — that's OIDC.
+</details>
+
+<details>
+<summary>2. Why does the client never see the user's password in the authorization code flow?</summary>
+The user authenticates with the authorization server, not the client. The client gets an authorization code, then a token — the password stays with the auth server.
+</details>
+
+<details>
+<summary>3. What's the difference between the authorization code and client credentials grants?</summary>
+Authorization code is for user delegation (a client acting on a user's behalf). Client credentials is for machine-to-machine (the client authenticates directly, no user).
+</details>
+
+<details>
+<summary>4. Why is OAuth authorization, not authentication?</summary>
+It grants scoped access to resources (what a client may do), not proof of identity (who the user is). Identity is OIDC's job.
+</details>
+
 ## Quiz
 
 <details>

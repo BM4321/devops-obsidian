@@ -120,6 +120,69 @@ A chat app: the request lifecycle for sending a message is short (validate → i
 ## Case Study
 A chat app's `POST /messages` endpoint was slow under load. Profiling showed the handler was doing a blocking DB write *and* a blocking WebSocket fan-out on the request path. Fix: (1) switched to an async DB driver so the event loop stayed free, (2) moved fan-out to a background worker, (3) added a connection pool with timeouts. P95 latency dropped from 800ms to 40ms, and concurrent connections scaled 10x.
 
+## Explain It Yourself
+> Without looking at the note, explain: "Walk through the full lifecycle of a request from the client to the database and back." Then explain why a blocking DB call inside an async handler stalls *all* concurrent requests.
+
+## Common Wrong Mental Models
+- **Wrong:** "The request lifecycle is just the handler function."
+  **Correct:** It spans the full path: client → network → reverse proxy → routing → middleware → handler → service → DB → response. Latency hides in any of these, not just the handler.
+- **Wrong:** "A blocking call in an async handler only affects that request."
+  **Correct:** The event loop is a single thread. A blocking call stalls *all* concurrent requests, because the loop can't switch to other tasks while blocked.
+- **Wrong:** "The request path is where all work should happen."
+  **Correct:** Slow, non-critical work (fan-out, notifications) should move **off the request path** to background workers, so the response isn't delayed by it.
+- **Wrong:** "Connection pools are optional."
+  **Correct:** Without pooling, each request opens a connection (expensive, especially for PostgreSQL's process-per-connection model), causing latency and exhaustion. Pool with timeouts.
+
+## Scenarios
+
+### Scenario 1: "The endpoint is slow under load"
+**Situation:** `POST /messages` degrades under concurrency.
+
+**Reasoning:** The handler does blocking DB writes and blocking fan-out on the request path.
+
+**What you'd do:** Use an async DB driver, move fan-out to a background worker, and add a connection pool with timeouts. See the Case Study above.
+
+### Scenario 2: "One slow request stalls everything"
+**Situation:** A single slow handler blocks all concurrent requests.
+
+**Reasoning:** A blocking call in an async handler blocks the single-threaded event loop.
+
+**What you'd do:** Make the handler non-blocking (async I/O); move blocking work off the loop. Never block the event loop.
+
+### Scenario 3: "The response is delayed by non-critical work"
+**Situation:** Notifications/fan-out slow the response.
+
+**Reasoning:** Non-critical work is on the request path.
+
+**What you'd do:** Move it to a background worker/queue so the response returns fast. See [[Background Jobs]].
+
+## Progressive Exercises
+1. **Beginner:** Trace a request end-to-end (client → proxy → app → DB) and identify each hop.
+2. **Intermediate:** Instrument an endpoint and find the top latency contributors (network, DB, serialization, queueing).
+3. **Advanced:** Reproduce the blocking-call-stalls-all problem and fix with async I/O.
+4. **Engineering:** Design the request path for a chat app's message send, moving non-critical work off the path and adding pooling/timeouts.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why does a blocking DB call inside an async handler stall all concurrent requests?</summary>
+The event loop is a single thread. When a handler blocks on sync I/O, the loop can't switch to other tasks, so every in-flight request waits for that one call.
+</details>
+
+<details>
+<summary>2. Why should non-critical work move off the request path?</summary>
+So the response isn't delayed by it. Fan-out, notifications, and other slow work belong in background workers/queues, keeping the request path fast.
+</details>
+
+<details>
+<summary>3. Why is a connection pool important, and what happens without it?</summary>
+Without pooling, each request opens a connection (expensive, especially for PG's process-per-connection model), causing latency and exhaustion. A pool reuses connections with timeouts.
+</details>
+
+<details>
+<summary>4. Where can latency hide in a request lifecycle besides the handler?</summary>
+Network, reverse proxy, routing, middleware, serialization, DB queries, and queueing. Instrument the full path to find the real bottleneck.
+</details>
+
 ## Quiz
 <details>
 <summary>Why does a blocking DB call inside an async FastAPI handler stall *all* concurrent requests, not just that one?</summary>

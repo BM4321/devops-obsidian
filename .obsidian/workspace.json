@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "02 - Foundations/Linux/Filesystem/Filesystem Hierarchy.md",
+                "file": "02 - Foundations/Algorithms.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Filesystem Hierarchy"
+              "title": "Algorithms"
             }
           }
         ]
@@ -190,11 +190,26 @@
   },
   "active": "3214ca954712d9e1",
   "lastOpenFiles": [
-    "02 - Foundations/Git.md",
+    "02 - Foundations/Linux/Filesystem/Files and Inodes.md",
+    "02 - Foundations/Linux/Filesystem/Disk Management.md",
+    "session-ses_fb62.md",
+    "02 - Foundations/Linux/Fundamentals/Boot and System Concepts.md",
+    "02 - Foundations/Programming Fundamentals.md",
+    "01 - Roadmap/Software Architecture Roadmap.md",
+    "00 - Home/Home.md",
+    "09 - APIs/API Design.md",
+    "08 - Networking/Internet Architecture.md",
+    "08 - Networking/Web & Network Fundamentals.md",
+    "02 - Foundations/Foundations.md",
+    "04 - Software Design/Clean Architecture.md",
+    "02 - Foundations/Linux/Networking/Networking Basics.md",
+    "02 - Foundations/Linux/Services/Systemd.md",
+    "02 - Foundations/Linux/Users and Permissions/Permissions.md",
+    "02 - Foundations/Linux/Users and Permissions/Users and Groups.md",
     "02 - Foundations/Linux/Filesystem/Filesystem Hierarchy.md",
+    "02 - Foundations/Git.md",
     "02 - Foundations/Linux/Processes/Process Management.md",
     "02 - Foundations/Linux/Processes/Processes and Scheduling.md",
-    "02 - Foundations/Linux/Fundamentals/Boot and System Concepts.md",
     "02 - Foundations/Linux/Fundamentals/What is Linux.md",
     "02 - Foundations/Linux/Users and Permissions",
     "02 - Foundations/Linux/Services",
@@ -208,21 +223,6 @@
     "02 - Foundations/Git/Advanced/Stash and Worktrees.md",
     "02 - Foundations/Git/Advanced/Git in CI-CD.md",
     "02 - Foundations/Git/Advanced/Git Hooks.md",
-    "02 - Foundations/Git/Advanced/Git Bisect.md",
-    "02 - Foundations/Git/Advanced/Git Internals and Packfiles.md",
-    "02 - Foundations/Git/Collaboration/Code Review.md",
-    "02 - Foundations/Git/Collaboration/Workflows and Branching Strategies.md",
-    "02 - Foundations/Git/Collaboration/Push.md",
-    "02 - Foundations/Git/Collaboration/Pull.md",
-    "02 - Foundations/Git/Collaboration/Fetch.md",
-    "02 - Foundations/Git/Collaboration/Remote Repositories.md",
-    "02 - Foundations/Git/Recovery/Detached HEAD.md",
-    "02 - Foundations/Git/Recovery/Reset, Restore, Revert.md",
-    "02 - Foundations/Git/Branching/Cherry Pick.md",
-    "02 - Foundations/Git/Branching/Rebase.md",
-    "02 - Foundations/Git/Branching/Merge Conflicts.md",
-    "02 - Foundations/Git/Branching/Merge.md",
-    "02 - Foundations/Git/Branching/Branches.md",
     "02 - Foundations/Git/Recovery",
     "02 - Foundations/Git/History",
     "02 - Foundations/Git/Fundamentals"

@@ -189,6 +189,69 @@ The balance: **trip fast enough to protect the fleet, but with hysteresis so a t
 ## Case Study
 The chat app's "send message" path called a moderation API. When the moderation API had an incident, without a breaker the chat app's workers hung waiting for moderation, the send path slowed to a crawl, and messages stopped delivering — a *third-party* outage had taken down the *entire* chat. The team wrapped the moderation call in a **circuit breaker** (fail threshold 5, cooldown 10s, with a **fallback** to send-unmoderated-and-queue for later moderation) and added **timeouts** so slow moderation became a fast trip. During the next moderation incident, the breaker tripped OPEN, the app failed-fast to the fallback, messages kept flowing, and an **alert** told the team moderation was degraded. The lesson: **the circuit breaker decouples your uptime from a dependency's** — a broken third-party stops degrading the whole system and merely degrades one feature.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What are the three states of a circuit breaker and what does each do?" Then explain how a circuit breaker prevents cascading failure.
+
+## Common Wrong Mental Models
+- **Wrong:** "A circuit breaker is just a timeout."
+  **Correct:** A timeout limits one call's wait; a circuit breaker is a **state machine** (CLOSED/OPEN/HALF-OPEN) that stops calling a failing dependency entirely, giving it a cooldown to recover and enabling automatic recovery.
+- **Wrong:** "A circuit breaker is only for third-party APIs."
+  **Correct:** It's for any dependency that can fail or degrade — databases, queues, other services. It decouples your uptime from a dependency's.
+- **Wrong:** "Without a breaker, a slow dependency just slows that one call."
+  **Correct:** Without a breaker, every caller keeps calling/retrying a failing dependency, tying up threads, overloading it further, and propagating the overload up the chain — **cascading failure**.
+- **Wrong:** "A breaker should fail hard with no fallback."
+  **Correct:** A **fallback** (e.g., send-unmoderated-and-queue) lets the feature degrade gracefully instead of failing entirely.
+
+## Scenarios
+
+### Scenario 1: "A third-party outage takes down the whole chat"
+**Situation:** A moderation API incident hangs the send path.
+
+**Reasoning:** No breaker — callers keep waiting on the failing dependency.
+
+**What you'd do:** Wrap the call in a circuit breaker with a fallback and timeouts. See the Case Study above.
+
+### Scenario 2: "A slow dependency ties up all workers"
+**Situation:** A slow DB/API saturates threads.
+
+**Reasoning:** No breaker — callers keep calling and retrying.
+
+**What you'd do:** Add a breaker so it trips OPEN and callers fail-fast, freeing resources for the healthy path.
+
+### Scenario 3: "I want the feature to degrade, not fail"
+**Situation:** A dependency is down but the feature should keep working.
+
+**Reasoning:** A fallback lets the feature degrade gracefully.
+
+**What you'd do:** Provide a fallback (e.g., queue for later) and alert that the dependency is degraded.
+
+## Progressive Exercises
+1. **Beginner:** Explain the three breaker states.
+2. **Intermediate:** Wrap a dependency call in a circuit breaker with a fallback.
+3. **Advanced:** Reproduce a cascading failure and show how the breaker contains it.
+4. **Engineering:** Design the circuit breaker strategy for a chat app's dependencies (moderation, DB, queue).
+
+## Reasoning Quiz
+<details>
+<summary>1. What are the three states of a circuit breaker and what does each do?</summary>
+CLOSED: normal, all calls forward to the dependency. OPEN: after a failure threshold, calls fail-fast (or use a fallback) without reaching the dependency, giving it a cooldown to recover. HALF-OPEN: after the cooldown, a single trial call is allowed to test health — success resets to CLOSED, failure re-trips to OPEN. The state machine prevents hammering a failing dependency while enabling automatic recovery.
+</details>
+
+<details>
+<summary>2. How does a circuit breaker prevent cascading failure?</summary>
+When a dependency fails, without a breaker every caller keeps calling (and retrying) it, tying up threads, further overloading the already-degraded dependency, and propagating the overload up the chain — cascading. The breaker trips OPEN so callers stop the futile load immediately (fail fast / fallback), the dependency stops being overwhelmed and can recover, and the caller's resources are freed to serve the healthy path. It contains the failure to one dependency instead of the fleet.
+</details>
+
+<details>
+<summary>3. Why is a circuit breaker more than a timeout?</summary>
+A timeout limits one call's wait; a breaker is a state machine that stops calling a failing dependency entirely, gives it a cooldown, and enables automatic recovery — preventing the futile load that causes cascading failure.
+</details>
+
+<details>
+<summary>4. Why is a fallback important?</summary>
+It lets the feature degrade gracefully (e.g., queue for later) instead of failing entirely when a dependency is down, decoupling your uptime from the dependency's.
+</details>
+
 ## Quiz
 <details>
 <summary>1. What are the three states of a circuit breaker and what does each do?</summary>

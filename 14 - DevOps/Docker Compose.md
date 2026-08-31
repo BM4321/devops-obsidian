@@ -227,6 +227,132 @@ flowchart LR
 ## Case Study
 The chat app's `docker-compose.yml` defines four services: `api` (built from the Dockerfile), `db` (Postgres 16 with a named volume and a `pg_isready` healthcheck), `redis` (with a data volume), and `nginx` (reverse proxy on port 80). Developers run `docker compose up -d --build` and get the entire stack. The API connects to `db` and `redis` by service name over the `chatnet` network. In production, the same compose file runs on a VPS, with Nginx terminating TLS. When the team outgrows one host, they'll move to Kubernetes — but Compose carries them through the entire single-host phase.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What are services, networks, and volumes in Docker Compose, and how do they let one YAML file describe a whole app?" Then explain why `depends_on` alone doesn't wait for a service to be ready.
+
+## Common Wrong Mental Models
+- **Wrong:** "`depends_on` waits for a service to be ready."
+  **Correct:** It only controls the **start order** of containers. Without a healthcheck, the API may start before Postgres is accepting connections and crash. Use a healthcheck + `condition: service_healthy`.
+- **Wrong:** "Compose is only for development."
+  **Correct:** Compose is a legitimate single-host deployment tool — the same file can run on a VPS in production. It's Kubernetes that's for multi-host orchestration.
+- **Wrong:** "Containers reach each other by IP."
+  **Correct:** On a Compose network, services reach each other by **service name** (built-in DNS), not hardcoded IPs.
+- **Wrong:** "Container data persists by default."
+  **Correct:** Container filesystems are ephemeral. Use **named volumes** for persistent data (DB, Redis) so it survives container restarts.
+
+## Scenarios
+
+### Scenario 1: "The API crashes on startup because the DB isn't ready"
+**Situation:** The API starts before Postgres accepts connections.
+
+**Reasoning:** `depends_on` only orders startup; it doesn't wait for readiness.
+
+**What you'd do:** Add a `healthcheck` to the DB and use `condition: service_healthy` on the API's dependency. See the Quiz above.
+
+### Scenario 2: "Data is lost when the container restarts"
+**Situation:** DB data disappears on restart.
+
+**Reasoning:** No named volume — the container filesystem is ephemeral.
+
+**What you'd do:** Mount a **named volume** for the DB/Redis data so it persists across restarts.
+
+### Scenario 3: "The app can't reach the database"
+**Situation:** Connection refused between services.
+
+**Reasoning:** Wrong network or wrong hostname.
+
+**What you'd do:** Put both services on the same Compose network and connect by **service name** (e.g., `db`), not IP.
+
+## Progressive Exercises
+1. **Beginner:** Write a compose file for a single service; run it.
+2. **Intermediate:** Add a DB + API with a shared network and a named volume.
+3. **Advanced:** Add a healthcheck and `condition: service_healthy` so the API waits for the DB.
+4. **Engineering:** Design the compose file for a chat app (api, db, redis, nginx) and decide when to move to Kubernetes.
+
+## Reasoning Quiz
+<details>
+<summary>1. What are services, networks, and volumes in Compose?</summary>
+A service is a container definition (image, ports, env, volumes). A network is an isolated bridge letting services reach each other by service name. A volume is persistent storage shared with containers. Together they describe a whole multi-container app in one YAML file.
+</details>
+
+<details>
+<summary>2. Why doesn't depends_on wait for a service to be ready?</summary>
+It only controls start order. Without a healthcheck, the API may start before Postgres is accepting connections and crash. Add a healthcheck + condition: service_healthy.
+</details>
+
+<details>
+<summary>3. Why do you need a named volume for a database?</summary>
+Container filesystems are ephemeral — data is lost on restart. A named volume persists the data across container restarts.
+</details>
+
+<details>
+<summary>4. When is Compose appropriate vs Kubernetes?</summary>
+Compose is a legitimate single-host deployment tool (dev and small prod). Kubernetes is for multi-host orchestration, scaling, and resilience. Move to K8s when you outgrow one host.
+</details>
+
+## Explain It Yourself
+> Without looking at the note, explain: "What are services, networks, and volumes in Docker Compose, and why does one YAML file describe a whole multi-container app?" Then explain why `depends_on` alone isn't enough to wait for a service to be ready.
+
+## Common Wrong Mental Models
+- **Wrong:** "`depends_on` waits for a service to be ready."
+  **Correct:** `depends_on` only controls the *order* containers start; it doesn't wait for readiness. Without a healthcheck, the API may start before Postgres accepts connections and crash.
+- **Wrong:** "Compose is only for development."
+  **Correct:** Compose is a legitimate single-host deployment tool — it carries a small app through the entire single-host phase before you need Kubernetes.
+- **Wrong:** "Containers reach each other by IP."
+  **Correct:** On a Compose network, services reach each other by **service name** (DNS), not hardcoded IPs — which change on recreate.
+- **Wrong:** "Container data persists by default."
+  **Correct:** Container filesystems are ephemeral. Use **named volumes** for persistent data (DB, Redis) so it survives container restarts.
+
+## Scenarios
+
+### Scenario 1: "The API crashes on startup because the DB isn't ready"
+**Situation:** `depends_on: db` but the API fails.
+
+**Reasoning:** `depends_on` only orders startup; it doesn't wait for readiness.
+
+**What you'd do:** Add a `healthcheck` to the DB and use `condition: service_healthy` so the API waits until Postgres is actually ready. See the Quiz above.
+
+### Scenario 2: "Data is lost when I restart the stack"
+**Situation:** DB/Redis data disappears on `docker compose down`.
+
+**Reasoning:** No named volume; container filesystem is ephemeral.
+
+**What you'd do:** Add named volumes for `db` and `redis` so data persists.
+
+### Scenario 3: "The app can't reach the database"
+**Situation:** Connection refused to the DB.
+
+**Reasoning:** Wrong hostname — the app should use the **service name** (`db`), not `localhost` or an IP.
+
+**What you'd do:** Connect by service name over the Compose network.
+
+## Progressive Exercises
+1. **Beginner:** Write a `docker-compose.yml` for an app + DB + Redis; bring it up.
+2. **Intermediate:** Add a healthcheck and `condition: service_healthy`; verify the API waits for the DB.
+3. **Advanced:** Add named volumes and verify data persists across restarts.
+4. **Engineering:** Design the Compose setup for a chat app (api, db, redis, nginx) and decide when to move to Kubernetes.
+
+## Reasoning Quiz
+<details>
+<summary>1. What are services, networks, and volumes in Compose?</summary>
+A service is a container definition (image, ports, env, volumes). A network is an isolated bridge letting services reach each other by service name. A volume is persistent storage shared with containers. Together one YAML describes the whole multi-container app.
+</details>
+
+<details>
+<summary>2. Why is depends_on not enough to wait for readiness?</summary>
+It only controls start order, not readiness. Without a healthcheck, the API may start before Postgres accepts connections and crash. Add a healthcheck and `condition: service_healthy`.
+</details>
+
+<details>
+<summary>3. Why do services reach each other by name, not IP?</summary>
+IPs change on container recreate. Compose provides DNS on the network, so services use stable service names (e.g., `db`).
+</details>
+
+<details>
+<summary>4. Why are named volumes needed for databases?</summary>
+Container filesystems are ephemeral — data is lost on restart. Named volumes persist data across container restarts and recreates.
+</details>
+
 ## Quiz
 <details>
 <summary>Answer</summary>

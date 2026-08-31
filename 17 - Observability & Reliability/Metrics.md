@@ -182,6 +182,69 @@ Metrics **lose per-request detail by design** — that's the trade for being che
 ## Case Study
 The chat app monitored only CPU and memory (USE) and missed a real user outage: p99 latency climbed to 4s while averages looked fine, so no alert fired. The fix: add **RED** metrics — `chat_requests_total` counter and a `chat_request_duration_seconds` **histogram** — and a Grafana panel showing **p99**, plus an alert on p99 > 400ms for 5 minutes. The next degradation fired the alert minutes before users noticed, and the error-budget dashboard showed burn, so the team could respond proactively. The lesson: **the right metrics (RED for users, with percentiles) are what turn telemetry into a usable early-warning system** — and raw averages hide the failures that matter.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is the difference between a counter, a gauge, and a histogram?" Then explain the RED and USE methods and when to use each.
+
+## Common Wrong Mental Models
+- **Wrong:** "Averages are enough to detect problems."
+  **Correct:** Averages hide the tail. p99 latency can climb to 4s while averages look fine — you need **percentiles** (from a histogram) to reveal the failures that matter.
+- **Wrong:** "CPU and memory monitoring is enough."
+  **Correct:** That's USE (infrastructure health). It misses user-facing problems — you also need **RED** metrics (rate, errors, duration) to know if the user is being served.
+- **Wrong:** "A counter and a gauge are interchangeable."
+  **Correct:** A counter only increases (read via its rate); a gauge is a current value that can go up and down. Choose by whether the number is a running total or a snapshot.
+- **Wrong:** "More metrics is always better."
+  **Correct:** The right metrics (RED for users, USE for infrastructure, with percentiles) are what turn telemetry into a usable early-warning system. Raw averages hide the failures that matter.
+
+## Scenarios
+
+### Scenario 1: "A real user outage with no alert"
+**Situation:** p99 latency climbed to 4s but averages looked fine, so no alert fired.
+
+**Reasoning:** Only CPU/memory (USE) monitored; no RED metrics or percentiles.
+
+**What you'd do:** Add RED metrics (requests counter, duration histogram) and alert on p99. See the Case Study above.
+
+### Scenario 2: "I need to know if the user is being served"
+**Situation:** User-facing service health.
+
+**Reasoning:** RED measures the user experience.
+
+**What you'd do:** Track rate, errors, and duration percentiles for user-facing endpoints.
+
+### Scenario 3: "I need to know if infrastructure is healthy"
+**Situation:** Resource bottleneck.
+
+**Reasoning:** USE measures resource health.
+
+**What you'd do:** Track utilization, saturation, and errors per resource (CPU, memory).
+
+## Progressive Exercises
+1. **Beginner:** Explain counter vs gauge vs histogram.
+2. **Intermediate:** Add RED metrics (counter + histogram) and a p99 panel.
+3. **Advanced:** Add an alert on p99 and an error-budget dashboard.
+4. **Engineering:** Design the metrics for a chat app: RED for user endpoints, USE for infrastructure, with percentiles.
+
+## Reasoning Quiz
+<details>
+<summary>1. What is the difference between a counter, a gauge, and a histogram?</summary>
+A counter only increases and is read via its rate (requests served, errors). A gauge is a current value that can go up and down (CPU, queue depth). A histogram records the distribution of values into buckets so you can compute percentiles (p95, p99) that reveal the tail latency averages hide.
+</details>
+
+<details>
+<summary>2. What are the RED and USE methods, and when do you use each?</summary>
+RED: Rate, Errors, Duration — for user-facing services, measures the user experience (requests/sec, error fraction, latency percentiles). USE: Utilization, Saturation, Errors — for each system resource (CPU, memory), measures how much is used, how overloaded/queued it is, and device errors. Use RED for user-facing endpoints, USE for infrastructure/components.
+</details>
+
+<details>
+<summary>3. Why are averages dangerous for monitoring?</summary>
+Averages hide the tail. p99 can climb to 4s while averages look fine, so no alert fires. Percentiles (from a histogram) reveal the failures that matter.
+</details>
+
+<details>
+<summary>4. Why is 'more metrics' not the goal?</summary>
+The right metrics (RED for users, USE for infrastructure, with percentiles) are what turn telemetry into a usable early-warning system. Raw averages hide the failures that matter.
+</details>
+
 ## Quiz
 <details>
 <summary>1. What is the difference between a counter, a gauge, and a histogram?</summary>

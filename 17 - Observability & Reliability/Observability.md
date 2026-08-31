@@ -186,6 +186,69 @@ The real tradeoff is **cost vs completeness**: capturing everything is prohibiti
 ## Case Study
 The chat app shipped with per-service dashboards but no logs-trace correlation. During an incident, a flood of errors appeared but nothing told the team *which* users or *which* code path. The fix: emit a **trace ID at the gateway**, propagate it through API, DB, Redis, and the real-time gateway, add **structured JSON logging** to every path with that ID, and build a single **Grafana dashboard** that links the error-rate metric to the underlying trace and its logs. The first postmortem answered *why* in minutes instead of a day. The lesson: each pillar alone is weak; **correlation** is what turns data into observability, and it must be designed in from the start.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is the difference between monitoring and observability, and what are the three pillars?" Then explain why correlation is what turns data into observability.
+
+## Common Wrong Mental Models
+- **Wrong:** "Monitoring and observability are the same thing."
+  **Correct:** Monitoring asks 'is it up/healthy?' with predefined checks — it only catches what you thought to instrument. Observability lets you answer arbitrary (including unknown) questions from collected outputs without shipping new code. Monitoring is a subset of observability.
+- **Wrong:** "One pillar is enough."
+  **Correct:** Logs, metrics, and traces each answer a different question. Each alone is weak; **correlation** (a shared trace/correlation ID) is what turns data into observability.
+- **Wrong:** "Observability is just dashboards."
+  **Correct:** Dashboards are the display; observability is the ability to investigate *why* and for a *specific* request, not just see aggregates.
+- **Wrong:** "Observability can be added at the end."
+  **Correct:** Correlation must be designed in from the start — retrofitting trace IDs and structured logs is expensive and leaky.
+
+## Scenarios
+
+### Scenario 1: "A flood of errors but no idea which users or path"
+**Situation:** Per-service dashboards, no logs-trace correlation.
+
+**Reasoning:** No shared trace ID to link errors to users/code paths.
+
+**What you'd do:** Emit a trace ID at the gateway, propagate it through every service, add structured JSON logging with that ID, and build a dashboard linking error rate to trace and logs. See the Case Study above.
+
+### Scenario 2: "A service 'looks fine' but the user experience is bad"
+**Situation:** No single service's metric looks wrong.
+
+**Reasoning:** A cross-service bottleneck hides from per-service metrics.
+
+**What you'd do:** Add distributed tracing across the whole flow to reveal it. See [[Distributed Tracing]].
+
+### Scenario 3: "I can't answer 'why' after an incident"
+**Situation:** Postmortem takes a day.
+
+**Reasoning:** No correlation between metrics, logs, and traces.
+
+**What you'd do:** Design correlation in from the start so the first postmortem answers why in minutes.
+
+## Progressive Exercises
+1. **Beginner:** Explain the difference between monitoring and observability.
+2. **Intermediate:** Add a correlation ID and structured logs to a request path.
+3. **Advanced:** Build a dashboard linking error rate to trace and logs.
+4. **Engineering:** Design the observability for a chat app: trace ID propagation, structured logs, metrics, and correlation.
+
+## Reasoning Quiz
+<details>
+<summary>1. What is the difference between monitoring and observability?</summary>
+Monitoring asks 'is it up/healthy?' with predefined checks and thresholds — it only catches what you thought to instrument. Observability lets you answer arbitrary (including unknown) questions about internal state from collected outputs (logs, metrics, traces) without shipping new code. Monitoring is a subset of observability; observability adds the ability to investigate why and for a specific request.
+</details>
+
+<details>
+<summary>2. What are the three pillars and which question does each answer?</summary>
+Logs (discrete events — 'what happened?'), metrics (aggregated numbers over time — 'how healthy / is it getting worse?'), and traces (the end path of one request across services — 'where did it go and how long did each step take?'). They are strongest when correlated by a shared trace/correlation ID.
+</details>
+
+<details>
+<summary>3. Why is correlation what turns data into observability?</summary>
+Each pillar alone is weak. A shared trace/correlation ID links an error-rate metric to the underlying trace and its logs, letting you answer why for a specific request — that's what makes it observability, not just data.
+</details>
+
+<details>
+<summary>4. Why must observability be designed in from the start?</summary>
+Correlation (trace IDs, structured logs) is hard to retrofit. Adding it after the fact is expensive and leaky, and incidents before it exists are hard to diagnose.
+</details>
+
 ## Quiz
 <details>
 <summary>1. What is the difference between monitoring and observability?</summary>

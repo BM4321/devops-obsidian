@@ -144,6 +144,76 @@ Writes go to the primary; heavy read traffic can hit replicas; backups derive fr
 ## Case Study
 The chat app's messages live in PG. Message inserts are transactions; the `room_id + created_at` index serves the "recent messages" query; a read replica + Redis cache protects the primary from report load; the WAL enables point-in-time restore and (later) streaming replication. PG is the durable source of truth (see [[ADR-001 — PostgreSQL vs MongoDB]]).
 
+## Explain It Yourself
+> Without looking at the note, explain: "How does PostgreSQL's MVCC let readers not block writers, and why does the process-per-connection model make connection pooling important?" Then explain what the WAL is and why it matters for both durability and replication.
+
+## Common Wrong Mental Models
+- **Wrong:** "PostgreSQL uses row-level locks for reads."
+  **Correct:** Reads use **MVCC snapshots** — a reader sees a consistent snapshot and never blocks on writes. Locks are for conflicting *writes*, not reads.
+- **Wrong:** "A connection is cheap, so open one per request."
+  **Correct:** PG uses a **process per connection** (backend process), which is memory/scheduling-expensive. Thousands of connections exhaust resources — use a pool.
+- **Wrong:** "VACUUM is optional."
+  **Correct:** MVCC leaves dead row versions; without VACUUM/autovacuum you get bloat and, worse, **transaction ID wraparound** which can stop the database. It's essential.
+- **Wrong:** "PostgreSQL is a single-writer system, so it can't scale."
+  **Correct:** It scales vertically, then with read replicas, then sharding. The single-writer primary is a bottleneck only at very high write scale — fine for most apps.
+
+## Scenarios
+
+### Scenario 1: "A query that was fast is now slow"
+**Situation:** A query on a growing table degrades.
+
+**Reasoning:** Likely a missing index, or the query plan changed, or table bloat from MVCC.
+
+**What you'd do:** Use `EXPLAIN ANALYZE` to see the plan; add an index for the hot filter/join; check bloat and VACUUM. See [[Query Optimization]] and [[Indexes]].
+
+### Scenario 2: "The database runs out of connections"
+**Situation:** The app gets "too many connections."
+
+**Reasoning:** PG's process-per-connection model means each connection is expensive; the app likely opens one per request without pooling.
+
+**What you'd do:** Add a connection pool (PgBouncer or app-level pool), cap connections, and reuse them. This is the standard fix.
+
+### Scenario 3: "A transaction is stuck / deadlock"
+**Situation:** Two transactions block each other.
+
+**Reasoning:** Conflicting writes with locks can deadlock; PG detects and aborts one. Or a long transaction holds locks.
+
+**What you'd do:** Keep transactions short, access rows in a consistent order, and handle deadlock errors with retry. See [[Concurrency Control]] and [[Transactions]].
+
+### Scenario 4: "I need to scale reads"
+**Situation:** Read load exceeds the primary.
+
+**Reasoning:** Add a **read replica** that replays the WAL; route reads to it, writes to the primary.
+
+**What you'd do:** Set up streaming replication; point read-only queries at the replica. See [[Replication]].
+
+## Progressive Exercises
+1. **Beginner:** Connect to a PG database, create a table, insert/query, and observe MVCC (two sessions, one uncommitted write, the other reads the old snapshot).
+2. **Intermediate:** Use `EXPLAIN ANALYZE` on a slow query; add an index and observe the plan change.
+3. **Advanced:** Simulate a deadlock and observe PG aborting one transaction; fix the ordering.
+4. **Engineering:** Design a PG deployment for a chat app: schema, indexes, connection pooling, read replicas, and backup strategy.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why do readers not block writers in PostgreSQL?</summary>
+MVCC: each transaction sees a snapshot, and updates create new row versions instead of overwriting in place. Readers of older snapshots read old versions without needing locks on data being written. Conflicting writers may block, but reads never block on writes.
+</details>
+
+<details>
+<summary>2. Why is connection pooling so important for PostgreSQL?</summary>
+PG uses a process-per-connection model, so thousands of connections are expensive in memory and scheduling. A pool reuses a small fixed set of connections across many requests, avoiding churn and exhaustion.
+</details>
+
+<details>
+<summary>3. What is the WAL and what two things does it enable?</summary>
+The Write-Ahead Log records every change durably before data files are updated. It enables crash recovery (replay) and streaming replication (replicas replay the same log).
+</details>
+
+<details>
+<summary>4. Why is VACUUM essential, and what happens without it?</summary>
+MVCC leaves dead row versions. Without VACUUM/autovacuum you get table bloat and, critically, transaction ID wraparound, which can halt the database. It's a required maintenance operation.
+</details>
+
 ## Quiz
 <details>
 <summary>Why do readers not block writers in PostgreSQL?</summary>

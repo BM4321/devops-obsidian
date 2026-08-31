@@ -181,6 +181,69 @@ flowchart LR
 
 **The Redis that was the real ceiling.** A chat team "knew" their API was the bottleneck, so they scaled out API pods before a launch. A careful load test with a proper **ramp** (50→100→200 VUs) revealed the actual bottleneck was the **Redis** backing the last-seen/unread store: at ~180 VUs, Redis connection saturation made p99 latency balloon to 3s and sent errors up, while the API pods were barely loaded. The ramp let them see *where the sag was* — a single bottleneck metric — not just that the system sagged. Fixing Redis (bigger cluster + connection pooling) pushed the real limit far past the target. Had they load-tested with a flat hammer, they'd have seen only "p99 is bad" and incorrectly scaled the API. The lesson: **the ramp + watching *which* metric breaks is what turns load testing from "is it slow?" into "what's the real bottleneck and limit?"**
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is load testing, and how does it differ from performance testing?" Then explain why a ramp-up pattern reveals the real bottleneck.
+
+## Common Wrong Mental Models
+- **Wrong:** "Load testing just tells you if the system is slow."
+  **Correct:** It measures whether the system sustains a defined load with acceptable latency and no errors — finding the bottleneck and the limit, not just 'slow or not'.
+- **Wrong:** "A flat hammer of requests is the best way to load test."
+  **Correct:** A **ramp** (0→50→100→200 VUs) reveals *where* latency/errors begin (the knee) and *which* component bends first. A flat blast only says 'slow'.
+- **Wrong:** "The bottleneck is always the API."
+  **Correct:** It can be any component — a load test with a ramp showed a chat team's real ceiling was Redis, not the API. Watch *which* metric breaks.
+- **Wrong:** "Load testing is a one-time pre-launch activity."
+  **Correct:** It's ongoing — re-test after changes, and use it to find the real limit, not just validate a guess.
+
+## Scenarios
+
+### Scenario 1: "The API was scaled but the system still sags"
+**Situation:** A chat team scaled API pods, but p99 still balloons.
+
+**Reasoning:** The real bottleneck was Redis (connection saturation), not the API.
+
+**What you'd do:** Load test with a ramp and watch *which* metric breaks first. See the Case Study above.
+
+### Scenario 2: "A flat load test only says 'p99 is bad'"
+**Situation:** No clue which component is the limit.
+
+**Reasoning:** A flat hammer doesn't reveal the knee or the component.
+
+**What you'd do:** Use a ramp and observe where latency/errors begin and which component bends first.
+
+### Scenario 3: "I need to find the system's real limit"
+**Situation:** Capacity planning.
+
+**Reasoning:** Load testing with a ramp finds the bottleneck and the limit.
+
+**What you'd do:** Ramp up, watch the bottleneck metric, and fix the real ceiling.
+
+## Progressive Exercises
+1. **Beginner:** Explain the difference between load and performance testing.
+2. **Intermediate:** Run a load test with a ramp and identify the knee.
+3. **Advanced:** Identify the real bottleneck (not the assumed one) from the ramp.
+4. **Engineering:** Design the load testing strategy for a chat app: ramp, bottleneck metrics, and capacity planning.
+
+## Reasoning Quiz
+<details>
+<summary>1. What is load testing, and how does it differ from performance testing?</summary>
+Load testing measures whether the system sustains a defined load (concurrent users / req/s) with acceptable latency and no errors — finding the bottleneck and the limit. Performance testing measures per-request latency/throughput characteristics on a given load.
+</details>
+
+<details>
+<summary>2. Why is a ramp-up load pattern important, and what does it reveal?</summary>
+Climbing 0→50→100→200 VUs reveals *where* latency/errors begin (the 'knee') and *which* component bends first, instead of a flat blast that only says 'slow'.
+</details>
+
+<details>
+<summary>3. Why isn't the API always the bottleneck?</summary>
+Any component can be the limit. A ramp showed a chat team's real ceiling was Redis connection saturation, not the API. Watch which metric breaks.
+</details>
+
+<details>
+<summary>4. Why is load testing ongoing, not one-time?</summary>
+The system changes; re-test after changes and use it to find the real limit, not just validate a guess.
+</details>
+
 ## Quiz
 
 <details>

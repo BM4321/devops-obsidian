@@ -202,6 +202,69 @@ A stateless gateway validates the JWT signature once (against shared keys) and f
 
 **A stateless microservice chat backend.** The chat app issues short-lived (15-min) JWTs signed with RSA-256 after login. Each microservice validates the signature against the issuer's **public key** (from JWKS) — no session store, no shared secret, no DB lookup per request. This lets the team scale message-ingest services horizontally behind the gateway, all validating the same tokens. The known weakness is revocation: a banned user keeps a valid token for up to 15 minutes, so the gateway **also** checks a small in-memory denylist of `jti` (token IDs) for banned users — accepting a tiny bit of state to close the revocation gap while keeping most requests stateless. This is the realistic senior pattern: **JWTs for stateless scale + a minimal revocation check where needed.**
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is a JWT, what are its three parts, and why is it stateless?" Then explain the tradeoff: why is a JWT hard to revoke, and how do you mitigate that?
+
+## Common Wrong Mental Models
+- **Wrong:** "A JWT is encrypted, so it's secret."
+  **Correct:** A JWT is **signed, not encrypted** — the payload is base64 (readable by anyone). It proves integrity/authenticity (who issued it), not confidentiality. Don't put secrets in it.
+- **Wrong:** "A JWT is a session."
+  **Correct:** A JWT is a **stateless, self-contained token** — the server doesn't store it. A session is server-side state. This is why JWTs scale but are hard to revoke.
+- **Wrong:** "JWTs never expire / are always valid."
+  **Correct:** They have an `exp` claim and must be validated (signature, expiry, issuer, audience). A stolen JWT is valid until expiry unless you add a denylist.
+- **Wrong:** "JWT is always better than sessions."
+  **Correct:** JWTs scale (stateless) but are hard to revoke. Sessions are revocable but need shared state. Choose by your revocation and scaling needs.
+
+## Scenarios
+
+### Scenario 1: "A JWT was stolen"
+**Situation:** An attacker has a valid JWT.
+
+**Reasoning:** A JWT is valid until expiry; you can't delete it server-side.
+
+**What you'd do:** Use **short expiry** + a refresh mechanism, and/or a denylist for revoked tokens.
+
+### Scenario 2: "I need to revoke a user immediately"
+**Situation:** A user must be logged out now.
+
+**Reasoning:** JWTs are stateless — you can't invalidate them without a denylist or short expiry.
+
+**What you'd do:** If revocation matters, use sessions or short-lived JWTs with a revocation/refresh mechanism. See [[Sessions]].
+
+### Scenario 3: "The JWT contains sensitive data"
+**Situation:** Someone put a secret in the JWT payload.
+
+**Reasoning:** The payload is base64-readable by anyone.
+
+**What you'd do:** Never put secrets in a JWT; keep the payload to non-sensitive claims (sub, exp, roles). Sign with a strong secret/algorithm.
+
+## Progressive Exercises
+1. **Beginner:** Decode a JWT and identify its three parts (header, payload, signature).
+2. **Intermediate:** Implement JWT issuance + validation (signature, expiry, issuer).
+3. **Advanced:** Reproduce a stolen-JWT scenario and design short-expiry + refresh + denylist.
+4. **Engineering:** Design the token strategy for a chat app: JWT vs session, token lifetime/refresh, revocation, and leaked-token handling.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why is a JWT 'signed, not encrypted', and what does that mean for what you can put in it?</summary>
+The payload is base64 (readable by anyone); the signature proves integrity/authenticity, not confidentiality. Don't put secrets in it — keep it to non-sensitive claims.
+</details>
+
+<details>
+<summary>2. Why is a JWT hard to revoke, and how do you mitigate that?</summary>
+It's stateless — the server doesn't store it, so you can't delete it. Mitigate with short expiry + refresh, and/or a denylist for revoked tokens.
+</details>
+
+<details>
+<summary>3. What's the tradeoff between JWT and sessions?</summary>
+JWTs scale (stateless, no shared store) but are hard to revoke. Sessions are revocable but need shared state. Choose by revocation needs and scaling model.
+</details>
+
+<details>
+<summary>4. What must you validate when accepting a JWT?</summary>
+The signature (authenticity), expiry (exp), issuer (iss), and audience (aud). A JWT is only as trustworthy as the validation you perform.
+</details>
+
 ## Quiz
 
 <details>

@@ -187,6 +187,76 @@ In a multi-server deployment, the cache must be **shared** (all servers see the 
 ## Case Study
 The chat app uses Redis for **presence** (hash of user→TTL, with expiry), **pub/sub** fan-out between WebSocket servers ([[ADR-004 — Redis for Presence]]), and **caching** of hot profiles / room lists. PostgreSQL is the durable source of truth; if Redis dies, the app falls back to "presence unknown" and serves reads from PostgreSQL with degraded freshness. Messages never live in Redis — losing a message is a data-loss incident.
 
+## Explain It Yourself
+> Without looking at the note, explain: "Why is Redis single-threaded, what's the biggest operational consequence, and why is it not a durable source of truth by default?" Then explain the cache-aside pattern and why the DB must survive a full cache wipe.
+
+## Common Wrong Mental Models
+- **Wrong:** "Redis is a database you can rely on for durability."
+  **Correct:** Redis is primarily an **in-memory cache/store**. RDB/AOF persistence is best-effort; you can lose data. For data you can't afford to lose, keep it in PostgreSQL and treat Redis as a cache.
+- **Wrong:** "Redis is fast, so I can run any command."
+  **Correct:** Redis is single-threaded — a slow command (`KEYS *`, huge `SORT`) **blocks all other commands** on that instance. Use `SCAN` and small ops.
+- **Wrong:** "A cache is just a performance optimization; it can't cause bugs."
+  **Correct:** Caches introduce **staleness, stampedes, and split-brain** across servers. A cache that's the only route to data is a single point of failure. The DB must survive a full cache wipe.
+- **Wrong:** "Redis can be the source of truth for presence."
+  **Correct:** Presence is ephemeral (TTL-expiring) and Redis is fine for it, but it's not durable truth. Messages must never live only in Redis — losing them is a data-loss incident.
+
+## Scenarios
+
+### Scenario 1: "Redis is suddenly slow / all clients stall"
+**Situation:** Every Redis command hangs.
+
+**Reasoning:** A slow command is blocking the single thread — likely `KEYS *`, a huge `SORT`, or a large value operation.
+
+**What you'd do:** Check `SLOWLOG`; stop the offending command; use `SCAN` instead of `KEYS *`. Never run `KEYS *` on hot production Redis.
+
+### Scenario 2: "Two app servers show different cached data (split-brain)"
+**Situation:** Server A and B return different values for the same key.
+
+**Reasoning:** Each server has its own in-memory cache, so they diverge.
+
+**What you'd do:** Move the cache to a **shared Redis** so all servers read the same keys; use cache-aside with **delete-on-write** invalidation; keep PostgreSQL as truth. See the Senior Challenge above.
+
+### Scenario 3: "A hot key expires and the DB collapses (stampede)"
+**Situation:** A burst of requests all miss the cache and hit the DB.
+
+**Reasoning:** Cache stampede — a hot key expired and everyone repopulated at once.
+
+**What you'd do:** Single-flight/coalescing, stale-while-revalidate, jittered TTL, or refresh-before-expiry. The DB must survive a full cache wipe.
+
+### Scenario 4: "Redis restarted and everything is cold"
+**Situation:** After a restart, all cache misses hit the DB.
+
+**Reasoning:** Redis lost its in-memory data (or RDB is stale).
+
+**What you'd do:** Accept the cold start (the DB must handle it), or use AOF for faster recovery. This is why the DB must survive a cache wipe.
+
+## Progressive Exercises
+1. **Beginner:** Use `redis-cli` to SET/GET/INCR and observe atomicity.
+2. **Intermediate:** Implement cache-aside for a read path; add delete-on-write invalidation.
+3. **Advanced:** Reproduce a cache stampede (hot key + concurrent misses) and fix with single-flight + jittered TTL.
+4. **Engineering:** Design the Redis usage for a chat app: presence (TTL), pub/sub fan-out, and caching — with PostgreSQL as truth and a defined fallback if Redis dies.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why is Redis single-threaded, and what's the biggest consequence?</summary>
+Single-threading makes every command atomic (no locks for INCR/Lua), giving high throughput. The cost: a slow command blocks all other commands on that instance, stalling every client.
+</details>
+
+<details>
+<summary>2. Why is Redis not a durable source of truth by default?</summary>
+It's in-memory; RDB/AOF persistence is best-effort (you can lose data since the last snapshot/fsync). For data you can't afford to lose, keep it in PostgreSQL and treat Redis as a cache.
+</details>
+
+<details>
+<summary>3. What is a cache stampede and how do you stop it?</summary>
+A hot key expires and a burst of requests all miss and hit the DB. Mitigations: single-flight/coalescing, stale-while-revalidate, jittered TTL, or refresh-before-expiry.
+</details>
+
+<details>
+<summary>4. Why must the database survive a full cache wipe?</summary>
+Because the cache is an optimization, not a source of truth. If the cache is the only route to data, a cache failure (restart, eviction, stampede) becomes an outage. The DB must be able to serve all reads.
+</details>
+
 ## Quiz
 <details>
 <summary>Why is Redis single-threaded, and what's the biggest operational consequence?</summary>

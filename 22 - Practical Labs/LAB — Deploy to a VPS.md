@@ -9,11 +9,11 @@ prerequisites:
   - "[[Linux]]"
   - "[[SSH]]"
   - "[[Nginx]]"
-  - "[[Systemd]]"
+  - "[[Linux/Services/Systemd]]"
 related:
   - "[[Docker]]"
   - "[[Nginx]]"
-  - "[[Systemd]]"
+  - "[[Linux/Services/Systemd]]"
   - "[[CI-CD]]"
   - "[[HTTPS]]"
 tags:
@@ -33,7 +33,7 @@ tags:
 - [[Linux]] — the server OS.
 - [[SSH]] — secure remote access.
 - [[Nginx]] — the reverse proxy.
-- [[Systemd]] — running the app as a service.
+- [[Linux/Services/Systemd]] — running the app as a service.
 
 ## Goal
 Build: a production deployment on a VPS with a hardened SSH config, a Dockerized app running under systemd, and Nginx reverse-proxying to it.

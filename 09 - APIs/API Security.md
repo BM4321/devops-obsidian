@@ -228,6 +228,69 @@ The chat app had a public API flaw: the mobile client sent the target conversati
 4. Per-user rate limiting stopped a bot that was dumping messages to burn quota.
 5. The service's DB user was reduced to least privilege (only what the API needs).
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is IDOR, and why must you never trust an object id from the request?" Then explain why input validation must happen everywhere, not just at the API boundary.
+
+## Common Wrong Mental Models
+- **Wrong:** "If the user is authenticated, they can access any resource."
+  **Correct:** Authentication proves *who* you are; **authorization** proves *what you may do*. An authenticated user must still be checked for permission on each specific resource (membership, ownership).
+- **Wrong:** "Validating input once at the API boundary is enough."
+  **Correct:** Validation must happen **everywhere** data is used — at the boundary, in services, at the DB layer. Defense in depth; a boundary check can be bypassed or missed.
+- **Wrong:** "The object id in the request is trustworthy."
+  **Correct:** Never trust it. An attacker can change `conversation_id` to access resources they don't own (IDOR). Always verify permission for that specific resource.
+- **Wrong:** "API security is just about authentication."
+  **Correct:** It spans authN, authZ, input validation, rate limiting, TLS, secrets, and least privilege — a layered concern.
+
+## Scenarios
+
+### Scenario 1: "A user can read another user's conversation"
+**Situation:** An endpoint takes `conversation_id` and returns it without checking membership.
+
+**Reasoning:** This is **IDOR** — the attacker changes the id to access a resource they don't own.
+
+**What you'd do:** Never trust the object id; verify the authenticated user has permission (membership) for that specific resource before acting. See the Quiz above.
+
+### Scenario 2: "Input validation is only at the boundary"
+**Situation:** A service trusts data that passed the boundary check.
+
+**Reasoning:** A boundary check can be bypassed or missed; data may come from another path.
+
+**What you'd do:** Validate everywhere data is used — boundary, services, DB layer. Defense in depth.
+
+### Scenario 3: "The DB user has too much privilege"
+**Situation:** The app's DB user can drop tables.
+
+**Reasoning:** Least privilege violated — a compromised app escalates to full DB control.
+
+**What you'd do:** Reduce the DB user to least privilege (only what the API needs). See the Case Study above.
+
+## Progressive Exercises
+1. **Beginner:** Identify IDOR in a sample endpoint and describe the fix.
+2. **Intermediate:** Implement authorization checks (membership/ownership) on a resource endpoint.
+3. **Advanced:** Apply defense-in-depth validation at boundary + service + DB layers.
+4. **Engineering:** Design the security posture for a chat API: authN, authZ per resource, input validation, rate limiting, TLS, and least-privilege DB access.
+
+## Reasoning Quiz
+<details>
+<summary>1. Your endpoint takes a conversation_id and returns it without checking the caller is a member. What vulnerability is this, and what's the fix?</summary>
+IDOR (Insecure Direct Object Reference) — an attacker changes the object id to access resources they don't own. Fix: never trust the object id; verify the authenticated user has permission for that specific resource.
+</details>
+
+<details>
+<summary>2. Is validating input once at the API boundary enough?</summary>
+No — validation must happen everywhere data is used (boundary, services, DB). A boundary check can be bypassed or missed; defense in depth is required.
+</details>
+
+<details>
+<summary>3. Why is authentication not enough for API security?</summary>
+Authentication proves who you are; authorization proves what you may do. An authenticated user must still be checked for permission on each specific resource.
+</details>
+
+<details>
+<summary>4. Why should the app's DB user have least privilege?</summary>
+So a compromised app can only do what the API needs, not drop tables or read unrelated data. Least privilege limits the blast radius of a breach.
+</details>
+
 ## Quiz
 
 <details>

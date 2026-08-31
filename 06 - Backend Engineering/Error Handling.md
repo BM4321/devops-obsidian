@@ -113,6 +113,69 @@ A chat app defines a small set of domain exceptions (`ConversationFullError`, `N
 ## Case Study
 A chat app's `POST /messages` was not idempotent. When a client timed out and retried, the message was sent twice. Fix: the client sent an `Idempotency-Key` header; the server stored the key with the result and returned the cached response on retry. Combined with structured error responses and a global handler, retries became safe and failures became traceable.
 
+## Explain It Yourself
+> Without looking at the note, explain: "Why should a client get a generic error while the operator gets the full stack trace?" Then explain how idempotency keys make retries safe.
+
+## Common Wrong Mental Models
+- **Wrong:** "Return the stack trace to the client so they can debug."
+  **Correct:** The client can't act on it, and it leaks internals (file paths, SQL, library versions) that help attackers. Send the full detail to logs with a correlation ID; give the client a generic, structured error.
+- **Wrong:** "All errors are the same; just return 500."
+  **Correct:** Use a consistent **error taxonomy** — 4xx for client errors, 5xx for server errors, with structured bodies. This lets clients and monitoring act correctly.
+- **Wrong:** "Retrying a failed request is always safe."
+  **Correct:** Only if the operation is idempotent. A non-idempotent POST retried causes duplicates. Use an idempotency key so retries return the same result.
+- **Wrong:** "Error handling is just try/catch in the handler."
+  **Correct:** It spans a global handler, structured responses, logging with correlation IDs, and idempotency — a system, not a single try/catch.
+
+## Scenarios
+
+### Scenario 1: "A retry sent the message twice"
+**Situation:** A client timed out and retried; the message was sent twice.
+
+**Reasoning:** The POST wasn't idempotent.
+
+**What you'd do:** Use an `Idempotency-Key` header; the server stores the key + result and returns the cached response on retry. See the Case Study above.
+
+### Scenario 2: "The client sees a stack trace"
+**Situation:** A 500 response leaks internal details.
+
+**Reasoning:** The error handler returned the exception to the client.
+
+**What you'd do:** Return a generic structured error; log the full detail with a correlation ID.
+
+### Scenario 3: "Failures aren't traceable"
+**Situation:** Operators can't correlate a client error to server logs.
+
+**Reasoning:** No correlation ID links the response to the log entry.
+
+**What you'd do:** Generate a correlation ID per request, include it in the response and logs, so failures are traceable end-to-end.
+
+## Progressive Exercises
+1. **Beginner:** Implement a global error handler returning structured errors.
+2. **Intermediate:** Add a correlation ID to responses and logs.
+3. **Advanced:** Implement idempotency keys for a POST and verify retries return the same result.
+4. **Engineering:** Design the error-handling strategy for a chat API: taxonomy, status codes, idempotency, and what goes in logs vs responses.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why should a client receive a generic error while the operator gets the full stack trace?</summary>
+The client can't act on a stack trace, and exposing it leaks internals (file paths, SQL, library versions) that help attackers. The operator needs the detail, so it goes to logs with a correlation ID — not to the client.
+</details>
+
+<details>
+<summary>2. Why is a consistent error taxonomy important?</summary>
+It lets clients and monitoring act correctly — 4xx for client errors, 5xx for server errors, with structured bodies. Inconsistent errors break client logic and observability.
+</details>
+
+<details>
+<summary>3. Why is retrying a non-idempotent request dangerous?</summary>
+It repeats the side effect (e.g., a duplicate message/order). An idempotency key makes retries return the same result instead of duplicating.
+</details>
+
+<details>
+<summary>4. What role does a correlation ID play in error handling?</summary>
+It links a client-facing error to the server logs, so operators can trace a failure end-to-end across services.
+</details>
+
 ## Quiz
 <details>
 <summary>Why should a client receive a generic "Internal server error" while the operator receives the full stack trace?</summary>

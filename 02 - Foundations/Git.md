@@ -122,7 +122,7 @@ Each arrow is covered in detail:
 - [[Collaboration/Pull]] — fetch + integrate; `--rebase` vs `--ff-only`.
 - [[Collaboration/Push]] — uploading; the dangers of force-push.
 - [[Collaboration/Workflows and Branching Strategies]] — GitFlow, GitHub Flow, Trunk-Based; when to use which.
-- [[Collaboration/Git in Team Settings]] — code review, protected branches, etiquette.
+- [[Collaboration/Code Review]] — code review, protected branches, etiquette.
 
 ### 6. Advanced — beyond daily use
 - [[Advanced/Git Internals and Packfiles]] — object storage, `.git` layout, compression.

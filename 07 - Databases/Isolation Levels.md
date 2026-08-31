@@ -114,6 +114,69 @@ except psycopg2.errors.SerializationFailure:
 ## Case Study
 The chat app: sending a message uses **Read Committed** (the default) — fine, since a message insert doesn't need to read stable state. But **booking seats** (or preventing over-committing) needs **Serializable** or an explicit lock: two users must not both book the last seat. There, Read Committed would allow both to read "1 seat left" and both commit — a lost update. Serializable aborts one, and the app retries.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is the difference between Read Committed, Repeatable Read, and Serializable, and what anomaly does each prevent?" Then explain why Serializable requires the app to retry on abort.
+
+## Common Wrong Mental Models
+- **Wrong:** "Read Committed prevents all anomalies."
+  **Correct:** Read Committed still allows **non-repeatable reads** (a re-read within a transaction can differ). It's fine for ordinary CRUD but not for computing from a stable view (counts, balances).
+- **Wrong:** "Serializable is just 'more locking'."
+  **Correct:** Serializable makes concurrent transactions behave as if serialized, but it does so by **aborting** conflicting transactions — the app must catch and retry, or it silently loses work.
+- **Wrong:** "Higher isolation is always better."
+  **Correct:** Higher isolation costs concurrency/performance and can cause more aborts. Choose the lowest level that prevents the anomalies your app can't tolerate.
+- **Wrong:** "Isolation levels are the same across databases."
+  **Correct:** The same level name can behave differently across DBs (e.g., PostgreSQL's Repeatable Read vs MySQL's). Know your DB's semantics.
+
+## Scenarios
+
+### Scenario 1: "Two users both book the last seat"
+**Situation:** Two users read "1 seat left" and both book it — a lost update.
+
+**Reasoning:** Read Committed allows both to read the same value and both commit. This is a lost update / race.
+
+**What you'd do:** Use **Serializable** (or an explicit lock) so one aborts and the app retries. See the Case Study above.
+
+### Scenario 2: "A report shows inconsistent totals"
+**Situation:** A transaction computing a sum reads changing data.
+
+**Reasoning:** Read Committed allows non-repeatable reads — the sum is computed from a moving view.
+
+**What you'd do:** Use **Repeatable Read** so the transaction sees a stable snapshot.
+
+### Scenario 3: "Serializable transactions keep failing"
+**Situation:** The app gets serialization failures.
+
+**Reasoning:** Serializable aborts conflicting transactions by design. The app must catch and retry.
+
+**What you'd do:** Add retry logic for serialization failures. Ignoring them silently loses work.
+
+## Progressive Exercises
+1. **Beginner:** Run two transactions at Read Committed and observe a non-repeatable read.
+2. **Intermediate:** Reproduce the "last seat" lost update; fix with Serializable + retry.
+3. **Advanced:** Compare the same isolation level across PostgreSQL and another DB to see behavioral differences.
+4. **Engineering:** Choose isolation levels for a chat app's different operations (message send, presence, seat booking) and justify each.
+
+## Reasoning Quiz
+<details>
+<summary>1. What anomaly does Read Committed still allow, and when is it a problem?</summary>
+Non-repeatable reads — a re-read within a transaction can differ. Usually acceptable for CRUD, but not when computing from a stable view (counts, balances) — that needs Repeatable Read.
+</details>
+
+<details>
+<summary>2. Why does Serializable abort transactions, and what must the app do?</summary>
+It serializes conflicting transactions by aborting one. The app must catch the serialization failure and retry — correctness depends on retrying.
+</details>
+
+<details>
+<summary>3. Why is 'higher isolation is always better' wrong?</summary>
+Higher isolation costs concurrency/performance and causes more aborts. Choose the lowest level that prevents the anomalies your app can't tolerate.
+</details>
+
+<details>
+<summary>4. Why can't you assume the same isolation level behaves identically across databases?</summary>
+The same level name can have different semantics (e.g., PostgreSQL's Repeatable Read vs MySQL's). Know your DB's actual behavior.
+</details>
+
 ## Quiz
 <details>
 <summary>What anomaly does Read Committed still allow, and is it usually acceptable?</summary>

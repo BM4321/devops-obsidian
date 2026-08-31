@@ -119,6 +119,69 @@ print(cur.fetchone())
 ## Case Study
 The chat app stores `username` only in `users`, never in `messages`. When Alice renames, one UPDATE fixes all history. If we'd denormalized her name into every message, a rename would be a mass update and a failure risk. Messages reference `user_id` and join — slightly more work at read, guaranteed consistency.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is normalization, what anomalies does it prevent, and what is its actual cost?" Then explain why storing `username` in `messages` is a denormalization anti-pattern.
+
+## Common Wrong Mental Models
+- **Wrong:** "Normalization is about making the schema 'correct' in the abstract."
+  **Correct:** It's about **preventing update/insertion/deletion anomalies** — ensuring each fact is stored once so you never update the same fact in two places. It's a correctness tool, not a style preference.
+- **Wrong:** "Normalization is free."
+  **Correct:** Its cost is **joins** — reconstructing a normalized view requires joining tables, adding read-time CPU and planning. You pay read cost to buy write correctness.
+- **Wrong:** "Denormalization is always wrong."
+  **Correct:** Denormalization is a deliberate tradeoff for read performance, done *after* you understand the consistency cost. It's a decision, not a mistake — but it must be justified.
+- **Wrong:** "More normalization is always better."
+  **Correct:** Over-normalization can make reads painfully slow. Normalize for correctness, then denormalize deliberately where measured read patterns demand it.
+
+## Scenarios
+
+### Scenario 1: "Renaming a user requires updating thousands of rows"
+**Situation:** `username` is stored in every message; a rename is a mass update.
+
+**Reasoning:** This is a denormalization anti-pattern — the fact is duplicated, causing update anomalies.
+
+**What you'd do:** Store `username` only in `users`; reference `user_id` in `messages` and join. One UPDATE fixes all history. See the Case Study above.
+
+### Scenario 2: "A query needs many joins and is slow"
+**Situation:** A heavily normalized schema makes a hot read slow.
+
+**Reasoning:** Normalization costs joins. For a hot, read-heavy path, denormalization may be justified.
+
+**What you'd do:** Measure first. If the join is the bottleneck, consider a denormalized read model (or a covering index / materialized view) — deliberately, with the consistency tradeoff understood.
+
+### Scenario 3: "I can't store a fact without a parent row"
+**Situation:** An insertion anomaly — you can't record something because a required parent doesn't exist.
+
+**Reasoning:** This is a normalization problem (the schema forces a dependency).
+
+**What you'd do:** Re-examine the schema; the fact may belong in its own table or the dependency may be wrong.
+
+## Progressive Exercises
+1. **Beginner:** Take a denormalized table (username in messages) and normalize it; observe the join needed to reconstruct.
+2. **Intermediate:** Identify update/insertion/deletion anomalies in a given schema and fix them.
+3. **Advanced:** Deliberately denormalize a hot read path and measure the read speedup vs the write/consistency cost.
+4. **Engineering:** Design the schema for a chat app (users, messages, rooms) normalized for correctness, and decide where (if anywhere) denormalization is justified.
+
+## Reasoning Quiz
+<details>
+<summary>1. What anomalies does normalization prevent?</summary>
+Update anomalies (change a fact once), insertion anomalies (can't store a fact without a parent), and deletion anomalies (deleting a parent deletes child facts). 3NF removes transitive dependencies so you never update the same fact in two places.
+</details>
+
+<details>
+<summary>2. What is the actual cost of normalization?</summary>
+Joins — reconstructing a normalized view requires joining tables, adding read-time CPU and planning. You pay read cost to buy write correctness.
+</details>
+
+<details>
+<summary>3. Why is storing username in every message an anti-pattern?</summary>
+It duplicates the fact, so a rename becomes a mass update and a failure risk. Store it once in users and reference user_id, joining when needed.
+</details>
+
+<details>
+<summary>4. When is denormalization justified?</summary>
+When a measured, hot read path is bottlenecked by joins and you accept the consistency cost (bounded staleness, more complex writes). It's a deliberate tradeoff, not a default.
+</details>
+
 ## Quiz
 <details>
 <summary>What anomaly does 3NF directly prevent?</summary>

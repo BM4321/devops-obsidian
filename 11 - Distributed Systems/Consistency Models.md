@@ -161,6 +161,69 @@ The primary owns writes; the author's reads go to the primary (read-your-writes)
 ## Case Study
 The chat app uses **read-your-writes** for the author (their sent message appears instantly because reads are routed to the primary) and **eventual** for other users reading from nearest replicas. Message ordering per room uses **per-key ordering** (see [[Ordering]]) rather than global linearizability. If two users liked the same message, **causal** ordering might matter (whose like won), resolved with a deterministic merge. The consistency model was chosen *per data type*, not globally.
 
+## Explain It Yourself
+> Without looking at the note, explain: "Order the consistency models from strongest to weakest, and explain the cost of each." Then explain why read-your-writes requires routing the user's reads to the right replica.
+
+## Common Wrong Mental Models
+- **Wrong:** "Stronger consistency is always better."
+  **Correct:** Consistency costs — linearizable needs consensus/quorum (highest latency, lowest availability); eventual needs only async replication (lowest cost). Choose per data type, not globally.
+- **Wrong:** "Read-your-writes is the same as linearizable."
+  **Correct:** Read-your-writes guarantees only that *your own* reads see *your own* writes (via routing). It says nothing about other clients or ordering relative to other writers. Linearizable guarantees a single global total order visible to all.
+- **Wrong:** "Eventual consistency means 'eventually correct' with no caveats."
+  **Correct:** It means replicas converge, but reads can be stale and ordering isn't guaranteed. You must handle stale reads and ordering per your needs.
+- **Wrong:** "One consistency model for the whole system."
+  **Correct:** Real systems choose a model **per data type/operation** — e.g., read-your-writes for the author, eventual for other users, causal for likes.
+
+## Scenarios
+
+### Scenario 1: "A user doesn't see their own sent message"
+**Situation:** A user sends a message, then reads and it's missing.
+
+**Reasoning:** Their read hit a lagging replica (read-your-writes violated).
+
+**What you'd do:** Route the author's reads to the primary (or the replica holding their write). See the Case Study above.
+
+### Scenario 2: "A refresh shows older data"
+**Situation:** Refreshing returns older data than before.
+
+**Reasoning:** Monotonic reads broken — reads hit different replicas at different lag.
+
+**What you'd do:** Route a session's reads to a consistent replica, or wait for the lagging replica to catch up.
+
+### Scenario 3: "A reply is read before its parent question"
+**Situation:** Consistent prefix broken.
+
+**Reasoning:** Reads hit replicas that received the reply but not the question.
+
+**What you'd do:** Ensure related writes are ordered/co-located, or route reads to a replica that has the full prefix.
+
+## Progressive Exercises
+1. **Beginner:** Order the consistency models strongest → weakest.
+2. **Intermediate:** Reproduce a read-your-writes violation and fix with routing.
+3. **Advanced:** Reproduce monotonic-reads and consistent-prefix violations and fix each.
+4. **Engineering:** Design the consistency model per data type for a chat app (author, other users, likes) and justify each.
+
+## Reasoning Quiz
+<details>
+<summary>1. Order the consistency models from strongest to weakest, and the cost of each.</summary>
+Strongest → weakest: linearizable > causal > read-your-writes > eventual. Cost increases with strength: linearizable needs consensus/quorum (highest latency, lowest availability); causal tracks dependencies; read-your-writes needs session routing; eventual needs only async replication.
+</details>
+
+<details>
+<summary>2. Why does read-your-writes require routing the user's reads?</summary>
+The user's own read must be served by the replica holding their latest write — you must route their reads to it, otherwise a foreign replica may be stale. It's weaker than linearizable because it guarantees nothing about other clients or ordering relative to other writers.
+</details>
+
+<details>
+<summary>3. Why is 'stronger is always better' wrong?</summary>
+Consistency costs latency and availability. Linearizable needs consensus/quorum; eventual needs only async replication. Choose per data type based on what each operation needs.
+</details>
+
+<details>
+<summary>4. What does eventual consistency guarantee, and what doesn't it?</summary>
+It guarantees replicas converge over time, but reads can be stale and ordering isn't guaranteed. You must handle stale reads and ordering per your needs.
+</details>
+
 ## Quiz
 <details>
 <summary>Answer</summary>

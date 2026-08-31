@@ -242,6 +242,69 @@ The chat app's send path once let a single misconfigured bot fire thousands of `
 
 The result: one bad client could no longer take down the shared channel, and legitimate bursty users were unaffected within quota.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is the difference between token bucket and leaky bucket rate limiting, and why must rate-limit state be shared (Redis) rather than per-node?" Then explain what a 429 response should tell the client.
+
+## Common Wrong Mental Models
+- **Wrong:** "Rate limiting is just about blocking abusive clients."
+  **Correct:** It's also about **protecting shared resources** (DB, downstream APIs) from overload, and about **fairness** across clients. It's a reliability and cost-control mechanism, not just security.
+- **Wrong:** "Per-node in-memory rate limiting is fine."
+  **Correct:** In a multi-node deployment, each node has its own counter, so a client can exceed the limit by spreading requests across nodes. State must be **shared** (Redis) and atomic.
+- **Wrong:** "All rate-limiting algorithms are the same."
+  **Correct:** Token bucket allows bursts up to capacity; leaky bucket smooths bursts (adds latency); fixed window has boundary bursts; sliding window is smoother but more state. Choose by your burst/overload needs.
+- **Wrong:** "A 429 just means 'try again later'."
+  **Correct:** The response should include `Retry-After` so the client knows when to retry, and the client should respect it (backoff) rather than hammering.
+
+## Scenarios
+
+### Scenario 1: "One client is taking down the shared channel"
+**Situation:** A bad client floods the API, degrading everyone.
+
+**Reasoning:** No per-client rate limit — one client consumes shared resources.
+
+**What you'd do:** Add per-client rate limiting (token bucket) so one client can't exceed quota, protecting the shared channel. See the Case Study above.
+
+### Scenario 2: "Rate limiting doesn't work across multiple servers"
+**Situation:** A client exceeds the limit by hitting different nodes.
+
+**Reasoning:** Per-node in-memory counters don't share state.
+
+**What you'd do:** Move rate-limit state to a **shared Redis** with atomic operations (e.g., INCR + TTL).
+
+### Scenario 3: "Legitimate bursty users are being blocked"
+**Situation:** A user's burst is rejected even though their average is fine.
+
+**Reasoning:** A fixed-window or strict-rate limiter rejects bursts.
+
+**What you'd do:** Use a **token bucket** (allows bursts up to capacity) so legitimate bursts pass within quota.
+
+## Progressive Exercises
+1. **Beginner:** Implement a fixed-window rate limiter and observe boundary bursts.
+2. **Intermediate:** Implement a token bucket and verify it allows bursts up to capacity.
+3. **Advanced:** Move rate-limit state to Redis (INCR + TTL) and verify it works across multiple nodes.
+4. **Engineering:** Design the rate-limiting strategy for a public API: algorithm, per-client quotas, shared state, and 429/Retry-After semantics.
+
+## Reasoning Quiz
+<details>
+<summary>1. Name the rate-limiting algorithms and the key tradeoff of each.</summary>
+Token bucket (bursts up to capacity, then caps at rate), leaky bucket (smooths bursts, adds latency under overload), fixed window (simple but boundary bursts), sliding window/log (smooth, more state), sliding window counter (fast + smooth approximation).
+</details>
+
+<details>
+<summary>2. Why must rate-limit state be in Redis, not per-node?</summary>
+Per-node in-memory counters don't share state, so a client can exceed the limit by spreading requests across nodes. Shared Redis with atomic ops enforces a global limit.
+</details>
+
+<details>
+<summary>3. Why is rate limiting a reliability mechanism, not just security?</summary>
+It protects shared resources (DB, downstream APIs) from overload and ensures fairness across clients — preventing one client from degrading service for everyone.
+</details>
+
+<details>
+<summary>4. What should a 429 response include, and why?</summary>
+A `Retry-After` header so the client knows when to retry, and the client should respect it with backoff rather than hammering.
+</details>
+
 ## Quiz
 
 <details>

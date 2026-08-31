@@ -138,6 +138,69 @@ flowchart TB
 ## Case Study
 The chat app's **message store** uses a leader (Raft) for writes: all writes go to the leader, replicas apply its log. When the leader fails, the followers elect a new one (quorum). The **recent-message reindexer job** also uses leader election so only one node runs it. Fencing tokens prevent a stale former leader from writing after the election. This is how a store keeps linearizable writes without a real global clock.
 
+## Explain It Yourself
+> Without looking at the note, explain: "Why can't two leaders both win a majority, and what is a fencing token?" Then explain why leader election is a consensus problem.
+
+## Common Wrong Mental Models
+- **Wrong:** "Leader election is a separate, simple mechanism."
+  **Correct:** Leader election is itself a **consensus** problem — all nodes must agree on who is leader. It reduces to "the group must agree on one value."
+- **Wrong:** "Once elected, a leader is always the leader."
+  **Correct:** A former leader can still be alive (partitioned or delayed) and keep acting after being replaced. **Fencing tokens** prevent a stale leader from corrupting state.
+- **Wrong:** "Any node can be leader at any time."
+  **Correct:** Quorum-based election guarantees **at most one leader** — two majorities must intersect, so two nodes can't both win.
+- **Wrong:** "Leader election is only for databases."
+  **Correct:** It's used for any single-writer/single-runner job — e.g., a reindexer that must run on only one node.
+
+## Scenarios
+
+### Scenario 1: "A stale leader keeps writing after being replaced"
+**Situation:** A former leader (partitioned) keeps acting.
+
+**Reasoning:** It thinks it's still the leader.
+
+**What you'd do:** Use **fencing tokens** — a monotonic token the leader stamps on requests; the resource rejects stale tokens. See the Quiz above.
+
+### Scenario 2: "Two nodes both try to run the reindexer"
+**Situation:** A background job runs on multiple nodes.
+
+**Reasoning:** No leader election — the job isn't single-runner.
+
+**What you'd do:** Use leader election so only one node runs the job. See the Case Study above.
+
+### Scenario 3: "Writes must be linearizable"
+**Situation:** A store needs a single write order.
+
+**Reasoning:** A leader (Raft) serializes writes; replicas apply its log.
+
+**What you'd do:** Route all writes to the leader; on failure, elect a new one via quorum.
+
+## Progressive Exercises
+1. **Beginner:** Explain why two leaders can't both win a majority.
+2. **Intermediate:** Explain what a fencing token protects against.
+3. **Advanced:** Reproduce a stale-leader scenario and fix with fencing tokens.
+4. **Engineering:** Design leader election for a chat app: write leader (Raft) and single-runner jobs, with fencing.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why can't two leaders both win a majority?</summary>
+Two leaders would each require a majority of votes. Two majorities among the same set of nodes must intersect (share at least one node) — the pigeonhole principle. So it's impossible for two different nodes to both win a majority.
+</details>
+
+<details>
+<summary>2. What is a fencing token, and what does it protect against?</summary>
+A monotonic, increasing token a leader stamps on its requests; the resource rejects any request with a stale token. It protects against a former leader that is still alive (partitioned or delayed) and keeps acting after being replaced.
+</details>
+
+<details>
+<summary>3. Why is leader election a consensus problem?</summary>
+All nodes must agree on who is leader — that agreement is itself a consensus decision. It reduces to "the group must agree on one value."
+</details>
+
+<details>
+<summary>4. Why is leader election used beyond databases?</summary>
+For any single-writer/single-runner job — e.g., a reindexer that must run on only one node. Leader election ensures exactly one node does the work.
+</details>
+
 ## Quiz
 <details>
 <summary>Answer</summary>

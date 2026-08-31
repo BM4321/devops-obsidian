@@ -199,6 +199,69 @@ The chat app's **message send** is the canonical idempotency case. When a mobile
 
 Later the same pattern was reused for payment in a sibling service — identical design, $0 double-charge. That's why idempotency is non-negotiable in the roadmap.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is the difference between 'safe' and 'idempotent', and why does idempotency matter for retries?" Then explain why an in-memory idempotency store fails in a multi-node deployment.
+
+## Common Wrong Mental Models
+- **Wrong:** "Safe and idempotent are the same thing."
+  **Correct:** **Safe** = no side effects (a read, e.g., GET). **Idempotent** = repeating has the same effect as doing once (e.g., PUT/DELETE). GET is both; PUT/DELETE are idempotent but not safe; POST/PATCH are neither unless guarded.
+- **Wrong:** "Idempotency is only about HTTP methods."
+  **Correct:** It's a general property of operations. Even POST can be made idempotent with an **idempotency key** — essential for payments, orders, and any retried side effect.
+- **Wrong:** "An in-memory idempotency store is fine."
+  **Correct:** In a multi-node deployment, each node has its own memory — a retry hitting a different node bypasses the dedup. The store must be **shared** (e.g., Redis/DB) and atomic.
+- **Wrong:** "Idempotency is a nice-to-have."
+  **Correct:** It's non-negotiable for any operation that can be retried and has a side effect (payments, orders) — a retry without it causes duplicates and double-charges.
+
+## Scenarios
+
+### Scenario 1: "A retry caused a double charge"
+**Situation:** A client retried a payment after a timeout; the user was charged twice.
+
+**Reasoning:** POST is non-idempotent; the retry repeated the side effect.
+
+**What you'd do:** Use an **idempotency key** — the client sends a unique key; the server dedupes (stores the key + result, returns the same result on retry). See the Case Study above.
+
+### Scenario 2: "A retry hit a different server and duplicated"
+**Situation:** A multi-node deployment; a retry bypassed the dedup.
+
+**Reasoning:** The idempotency store was in-memory (per-node), so a different node didn't know about the first request.
+
+**What you'd do:** Use a **shared, atomic** idempotency store (Redis/DB) so all nodes dedupe consistently.
+
+### Scenario 3: "A client retries a DELETE"
+**Situation:** DELETE is retried.
+
+**Reasoning:** DELETE is idempotent — deleting a non-existent resource is still "success" (or a consistent 404). No duplicate side effect.
+
+**What you'd do:** Nothing special — DELETE's idempotency makes retries safe.
+
+## Progressive Exercises
+1. **Beginner:** Classify HTTP methods as safe/idempotent/neither.
+2. **Intermediate:** Implement an idempotency key for a POST endpoint (store key + result, dedupe on retry).
+3. **Advanced:** Reproduce the multi-node failure (in-memory store) and fix with a shared store.
+4. **Engineering:** Design idempotency for a payment/order API, including key generation, storage, and retry semantics.
+
+## Reasoning Quiz
+<details>
+<summary>1. Distinguish safe from idempotent, with an HTTP verb for each.</summary>
+Safe = no side effects (GET). Idempotent = repeating has the same effect as once (PUT/DELETE). GET is both; PUT/DELETE are idempotent but not safe; POST/PATCH are neither unless guarded.
+</details>
+
+<details>
+<summary>2. Why can't an in-memory idempotency store work in a multi-node deployment?</summary>
+Each node has its own memory; a retry hitting a different node bypasses the dedup. The store must be shared (Redis/DB) and atomic so all nodes dedupe consistently.
+</details>
+
+<details>
+<summary>3. How do you make a POST idempotent?</summary>
+With an idempotency key — the client sends a unique key; the server stores the key + result and returns the same result on retry, preventing duplicate side effects.
+</details>
+
+<details>
+<summary>4. Why is idempotency non-negotiable for payments/orders?</summary>
+These operations have irreversible side effects and are retried on timeouts. Without idempotency, a retry causes duplicates and double-charges.
+</details>
+
 ## Quiz
 
 <details>

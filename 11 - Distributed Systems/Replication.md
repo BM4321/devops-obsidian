@@ -150,6 +150,69 @@ flowchart TB
 ## Case Study
 The chat app's message store is a leader-based Postgres cluster with async replicas in each region. Writes go to the leader; the author's reads route to the leader (read-your-writes); other users read nearest replicas (bounded staleness). Because async replication can momentarily lose the last acknowledged write if the leader crashes, the app logs every message into a queue *before* relying on it, giving an independent durability path.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is the difference between synchronous and asynchronous replication, and what is the 'acknowledged-but-lost' risk?" Then explain the three read anomalies async replication can cause.
+
+## Common Wrong Mental Models
+- **Wrong:** "Replication is only for read scaling."
+  **Correct:** Replication also provides **durability** (survive a node loss) and **availability** (failover). Read scaling is one benefit, not the only one.
+- **Wrong:** "Async replication never loses data."
+  **Correct:** If the leader crashes after committing but before followers sync, acknowledged writes are lost — the "acknowledged-but-lost" risk. Sync replication avoids this but puts followers in the write path.
+- **Wrong:** "Replicas are always up to date."
+  **Correct:** Async replicas lag; reads can be stale. This causes read-your-writes, monotonic-reads, and consistent-prefix violations unless you route/wait.
+- **Wrong:** "Replication and sharding are the same."
+  **Correct:** Replication copies the *same* data to multiple nodes (durability/read scale); sharding splits *different* data across nodes (storage/write scale). Systems typically do both.
+
+## Scenarios
+
+### Scenario 1: "A user doesn't see their own write"
+**Situation:** A user writes, then reads from a lagging replica and doesn't see it.
+
+**Reasoning:** Read-your-writes violated.
+
+**What you'd do:** Route the author's reads to the primary (or wait for the replica). See the Case Study above.
+
+### Scenario 2: "A refresh returns older data"
+**Situation:** Monotonic reads broken.
+
+**Reasoning:** Reads hit replicas at different lag.
+
+**What you'd do:** Route a session's reads to a consistent replica, or wait for the lagging replica.
+
+### Scenario 3: "A reply is read before its parent question"
+**Situation:** Consistent prefix broken.
+
+**Reasoning:** A replica received the reply but not the question.
+
+**What you'd do:** Ensure related writes are ordered/co-located, or route reads to a replica with the full prefix.
+
+## Progressive Exercises
+1. **Beginner:** Explain the difference between sync and async replication.
+2. **Intermediate:** Reproduce a read-your-writes violation and fix with routing.
+3. **Advanced:** Reproduce the acknowledged-but-lost scenario and design a durability path (e.g., a queue before relying on the DB).
+4. **Engineering:** Design the replication strategy for a chat app: leader-based, async replicas, read routing, and an independent durability path.
+
+## Reasoning Quiz
+<details>
+<summary>1. What's the difference between synchronous and asynchronous replication?</summary>
+Synchronous waits for followers to ack before replying (stronger durability, but followers are in the write path and can stall writes). Asynchronous replies immediately (fast, but if the leader crashes after committing before followers sync, acknowledged writes are lost).
+</details>
+
+<details>
+<summary>2. What are the three read anomalies async replication can cause?</summary>
+Read-your-writes violated (reader hits a lagging follower and doesn't see their own write), monotonic reads broken (refresh returns older data), and consistent prefix broken (a reply is read before its parent question). All are fixed by routing, sync-on-write, or waiting for the lagging replica.
+</details>
+
+<details>
+<summary>3. Why is replication about more than read scaling?</summary>
+It provides durability (survive a node loss) and availability (failover), not just read scaling. Read scaling is one benefit.
+</details>
+
+<details>
+<summary>4. What's the difference between replication and sharding?</summary>
+Replication copies the same data to multiple nodes (durability/read scale). Sharding splits different data across nodes by a partition key (storage/write scale). Systems typically do both — each shard has replicas.
+</details>
+
 ## Quiz
 <details>
 <summary>Answer</summary>

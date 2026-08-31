@@ -131,6 +131,69 @@ flowchart TB
 ## Case Study
 The chat app uses **Kafka** with a `message.created` topic. The search index, notification, and analytics each run in a **consumer group** reading from the topic. Kafka's **durability** matters: if the search consumer is down, it re-reads from its last offset when it returns (no messages lost). Per-room ordering uses **partition-by-key** (partition on `room_id`), so each room's messages are ordered. The app does NOT use Redis Pub/Sub for this because losing messages on a crash would corrupt the search index.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is the difference between a message queue and pub-sub, and why does Kafka persist messages while Redis Pub/Sub doesn't?" Then explain why durability matters for a search index.
+
+## Common Wrong Mental Models
+- **Wrong:** "Pub-sub and message queues are the same."
+  **Correct:** A queue uses **competing consumers** (each message to one worker). Pub-sub uses **fan-out** (each message to all subscribers). Queue = route to one; pub-sub = broadcast to many.
+- **Wrong:** "Redis Pub/Sub is durable."
+  **Correct:** Redis Pub/Sub is fire-and-forget — messages are **lost** if there's no active subscriber, and there's no ack/replay. Kafka persists messages, tracks offsets, and allows replay.
+- **Wrong:** "Pub-sub guarantees delivery."
+  **Correct:** It depends on the implementation. Redis Pub/Sub loses messages with no subscriber; Kafka gives at-least-once with offsets. Choose by your durability needs.
+- **Wrong:** "Use pub-sub for everything."
+  **Correct:** If losing a message corrupts state (e.g., a search index), you need durability (Kafka), not fire-and-forget (Redis Pub/Sub).
+
+## Scenarios
+
+### Scenario 1: "The search index is missing messages after a crash"
+**Situation:** A consumer crashed; messages were lost.
+
+**Reasoning:** Redis Pub/Sub is fire-and-forget — no replay.
+
+**What you'd do:** Use Kafka (persists messages, tracks offsets) so a crashed consumer re-reads from its last offset. See the Case Study above.
+
+### Scenario 2: "I need per-room message ordering"
+**Situation:** Messages in a room must be ordered.
+
+**Reasoning:** Global ordering is expensive; per-key ordering is enough.
+
+**What you'd do:** Use **partition-by-key** (partition on `room_id`) so each room's messages are ordered. See the Case Study above.
+
+### Scenario 3: "I need lowest-latency fan-out and can tolerate loss"
+**Situation:** Presence/typing indicators.
+
+**Reasoning:** Loss is acceptable; latency matters.
+
+**What you'd do:** Use Redis Pub/Sub for the lowest latency, accepting that messages are lost with no subscriber.
+
+## Progressive Exercises
+1. **Beginner:** Explain the difference between a queue and pub-sub.
+2. **Intermediate:** Compare Redis Pub/Sub vs Kafka for durability and replay.
+3. **Advanced:** Set up partition-by-key for per-room ordering.
+4. **Engineering:** Design the pub-sub usage for a chat app: Kafka for durable events (search index), Redis Pub/Sub for loss-tolerant real-time fan-out.
+
+## Reasoning Quiz
+<details>
+<summary>1. What's the difference between a message queue and pub-sub?</summary>
+A queue uses competing consumers: each message is delivered to exactly one worker for load balancing. Pub-sub uses fan-out: each message is delivered to all subscribers. Queue = route to one; pub-sub = broadcast to many.
+</details>
+
+<details>
+<summary>2. Why does Kafka persist messages while Redis Pub/Sub doesn't?</summary>
+Redis Pub/Sub is fire-and-forget — messages are lost if there's no active subscriber, and there's no ack/replay. Kafka persists messages, lets consumers track offsets and replay, and gives at-least-once delivery — so a crashed consumer can catch up without losing data.
+</details>
+
+<details>
+<summary>3. When should you choose Kafka over Redis Pub/Sub?</summary>
+When durability/replay matter (e.g., a search index that must not lose events). Choose Redis when loss is acceptable and you want the lowest latency.
+</details>
+
+<details>
+<summary>4. How do you get per-room ordering in a pub-sub system?</summary>
+Use partition-by-key — partition on room_id so each room's messages are ordered within a partition, without global ordering cost.
+</details>
+
 ## Quiz
 <details>
 <summary>Answer</summary>

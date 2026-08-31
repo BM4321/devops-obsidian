@@ -142,6 +142,69 @@ flowchart LR
 ## Case Study
 Chat history is fetched with the joined query above. Pagination uses `LIMIT/OFFSET` for simplicity or keyset pagination (`WHERE created_at < :cursor`) for performance at scale. The API layer never concatenates user input into SQL — it parameterizes, eliminating injection (see [[Security Fundamentals]]).
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is the difference between WHERE and HAVING, and between a JOIN and a subquery?" Then explain why parameterizing queries eliminates SQL injection.
+
+## Common Wrong Mental Models
+- **Wrong:** "WHERE and HAVING are interchangeable."
+  **Correct:** WHERE filters individual rows *before* aggregation; HAVING filters groups *after* aggregation. `WHERE COUNT(*) > 5` is invalid — that belongs in HAVING.
+- **Wrong:** "JOIN and subquery are the same thing."
+  **Correct:** They can often express the same result, but they differ in execution and semantics (e.g., correlated subqueries run per-row; JOINs combine sets). Choose based on clarity and plan.
+- **Wrong:** "String-interpolating values into SQL is fine if I escape them."
+  **Correct:** Escaping is error-prone and bypassable. **Parameterization** sends structure and values separately, so input can never be interpreted as SQL — the correct, safe approach.
+- **Wrong:** "LIMIT/OFFSET pagination stays fast forever."
+  **Correct:** OFFSET re-scans and discards previous rows each page, degrading O(n) with depth. Keyset pagination (WHERE cursor) stays O(log n).
+
+## Scenarios
+
+### Scenario 1: "A query returns wrong results — duplicates or missing rows"
+**Situation:** A JOIN returns unexpected rows.
+
+**Reasoning:** Likely a JOIN without the right condition (cartesian product), or a many-to-many relationship producing duplicates, or a NULL in the join key.
+
+**What you'd do:** Check the JOIN condition and cardinality; use `DISTINCT` only if truly needed (it's a symptom, not a fix); understand NULL semantics in joins.
+
+### Scenario 2: "The app is vulnerable to SQL injection"
+**Situation:** User input is concatenated into SQL.
+
+**Reasoning:** This is a critical vulnerability — input can alter the query.
+
+**What you'd do:** Always **parameterize** queries. Never interpolate user input into SQL. See [[SQL Injection]] and [[Security Fundamentals]].
+
+### Scenario 3: "Pagination gets slow on deep pages"
+**Situation:** Page 100 of results is slow.
+
+**Reasoning:** `LIMIT/OFFSET` re-scans and discards rows each page.
+
+**What you'd do:** Switch to **keyset pagination** (`WHERE (created_at, id) < (:last_created, :last_id)`) with a supporting index. See [[Pagination]].
+
+## Progressive Exercises
+1. **Beginner:** Write SELECT, WHERE, GROUP BY, HAVING queries; observe the WHERE vs HAVING difference.
+2. **Intermediate:** Write a JOIN across two tables and a subquery for the same result; compare.
+3. **Advanced:** Reproduce a SQL injection with string interpolation, then fix it with parameterization.
+4. **Engineering:** Design the queries for a chat app's "recent messages" and "top users" features, choosing the right joins, window functions, and pagination.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why does WHERE COUNT(*) > 5 fail but HAVING COUNT(*) > 5 work?</summary>
+WHERE filters individual rows before aggregation, so COUNT isn't available yet. HAVING filters groups after aggregation, where COUNT is computed. Use WHERE for row filters, HAVING for group filters.
+</details>
+
+<details>
+<summary>2. Why is parameterization the correct defense against SQL injection?</summary>
+It sends the query structure separately from the values, so user input can never be parsed as SQL. Escaping is bypassable; parameterization is structurally safe and also enables query-plan reuse.
+</details>
+
+<details>
+<summary>3. Why does OFFSET pagination degrade, and what's the alternative?</summary>
+OFFSET re-scans and discards all previous rows each page (O(n) with depth). Keyset pagination uses a cursor (WHERE created_at < :last) with an index, reading only the requested window (O(log n)).
+</details>
+
+<details>
+<summary>4. When would a JOIN produce duplicate rows, and how do you diagnose it?</summary>
+When the join is many-to-many (each row matches multiple on the other side) or the join condition is too loose. Diagnose by checking cardinality and the join condition; don't just slap DISTINCT on it.
+</details>
+
 ## Quiz
 <details>
 <summary>What is the difference between WHERE and HAVING?</summary>

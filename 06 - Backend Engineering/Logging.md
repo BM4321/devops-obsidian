@@ -121,6 +121,69 @@ A chat app runs many API instances behind a load balancer. Each instance logs JS
 ## Case Study
 A chat app had a production incident: messages intermittently failed. Logs were free-form text on individual instances, so operators couldn't correlate. Fix: (1) switched to structured JSON logging, (2) added a correlation ID propagated through the whole request path, (3) centralized logs in Loki. The next incident was traced in minutes: a specific DB connection pool exhaustion, visible as a cluster of `ERROR` lines sharing a pattern.
 
+## Explain It Yourself
+> Without looking at the note, explain: "Why is structured logging better than free-form text, and why is a correlation ID essential for tracing a request across services?" Then explain why you must avoid logging PII.
+
+## Common Wrong Mental Models
+- **Wrong:** "Free-form text logs are fine."
+  **Correct:** Structured JSON logs are machine-queryable — you can filter, aggregate, and alert on them. Free-form text can't be reliably searched or correlated.
+- **Wrong:** "Each service logging independently is enough."
+  **Correct:** Without a shared **correlation ID**, you can't tell which log lines belong to the same request across services. The ID ties all events of one request together.
+- **Wrong:** "Logging everything is good for debugging."
+  **Correct:** Log volume and cost grow; log what's actionable. Also, logging PII (emails, tokens, bodies) is a privacy/security risk — redact it.
+- **Wrong:** "Logs are only for errors."
+  **Correct:** Logs support tracing, auditing, and debugging across the whole request path — not just failures. But keep them structured and scoped.
+
+## Scenarios
+
+### Scenario 1: "Messages intermittently fail and operators can't correlate"
+**Situation:** Free-form logs on individual instances; can't trace a failure.
+
+**Reasoning:** No structure, no correlation ID, no centralization.
+
+**What you'd do:** Switch to structured JSON logging, add a correlation ID propagated through the request path, and centralize logs. See the Case Study above.
+
+### Scenario 2: "Logs contain user emails and tokens"
+**Situation:** PII and secrets in logs.
+
+**Reasoning:** A privacy/security risk — logs are often less protected than the DB.
+
+**What you'd do:** Redact PII and secrets; never log tokens, passwords, or full bodies. See [[Secrets Management]].
+
+### Scenario 3: "Log volume is exploding and costing too much"
+**Situation:** Logging everything is expensive.
+
+**Reasoning:** Unscoped logging grows cost.
+
+**What you'd do:** Log at appropriate levels, sample high-volume debug logs, and keep only actionable data. See the Senior Challenge above.
+
+## Progressive Exercises
+1. **Beginner:** Convert a free-form log to structured JSON.
+2. **Intermediate:** Add a correlation ID and propagate it through a request path.
+3. **Advanced:** Add redaction rules to prevent PII/secrets in logs.
+4. **Engineering:** Design the logging strategy for a chat app: fields, levels, correlation ID propagation, redaction, and centralization.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why is a correlation ID essential for debugging a request that spans multiple services?</summary>
+Each service logs independently. Without a shared ID, you can't tell which log lines belong to the same request. The correlation ID ties all events of one request together, letting you trace it end-to-end.
+</details>
+
+<details>
+<summary>2. Why is structured logging better than free-form text?</summary>
+Structured JSON is machine-queryable — you can filter, aggregate, and alert on it. Free-form text can't be reliably searched or correlated.
+</details>
+
+<details>
+<summary>3. Why must you avoid logging PII and secrets?</summary>
+Logs are often less protected than the DB, and logging emails/tokens/bodies is a privacy and security risk. Redact PII and never log secrets.
+</details>
+
+<details>
+<summary>4. How do you keep log volume manageable at scale?</summary>
+Log at appropriate levels, sample high-volume debug logs, keep only actionable data, and centralize for querying. Unscoped logging grows cost.
+</details>
+
 ## Quiz
 <details>
 <summary>Why is a correlation ID essential for debugging a request that spans multiple services?</summary>

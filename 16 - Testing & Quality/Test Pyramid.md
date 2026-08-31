@@ -174,6 +174,69 @@ The pyramid also *guides repair*: when an E2E fails, you're encouraged to reprod
 
 A real-world cautionary mirror is the **Ariba/UI-test-first** story often told in testing books: a team wrote hundreds of slow UI tests that "covered" the app but caught little and broke constantly, then slashed to a pyramid and got *better* detection with *less* CI time. The pyramid is not just a nice picture — it's the arithmetic of confidence-per-dollar.
 
+## Explain It Yourself
+> Without looking at the note, explain: "Draw and describe the three layers of the test pyramid and their relative volume." Then explain why a pyramid beats 'all E2E'.
+
+## Common Wrong Mental Models
+- **Wrong:** "More E2E tests = more confidence."
+  **Correct:** E2E is slow, brittle, and hard to diagnose — a failure doesn't say which component broke. Unit/integration tests are fast, cheap, surgical, and catch the logic and seams where most regressions live.
+- **Wrong:** "The pyramid is just a nice picture."
+  **Correct:** It's the arithmetic of confidence-per-dollar — many cheap fast tests at the base, few slow E2E at the top.
+- **Wrong:** "All tests should be unit tests."
+  **Correct:** Unit tests don't catch integration/seam failures. You need integration tests for the seams and a few E2E for critical flows.
+- **Wrong:** "The pyramid is fixed."
+  **Correct:** It's a guide; the exact shape depends on your risk profile. But the principle — more cheap fast tests, fewer slow brittle ones — holds.
+
+## Scenarios
+
+### Scenario 1: "The suite is all slow UI tests"
+**Situation:** Hundreds of slow E2E tests that catch little and break constantly.
+
+**Reasoning:** Inverted pyramid — too many slow brittle tests.
+
+**What you'd do:** Slash to a pyramid: many unit, some integration, few E2E. Better detection with less CI time. See the Case Study above.
+
+### Scenario 2: "A failure doesn't say which component broke"
+**Situation:** An E2E test fails with no clue where.
+
+**Reasoning:** E2E spans the whole stack; diagnosis is hard.
+
+**What you'd do:** Add unit/integration tests at the seams so failures are localized; keep E2E for critical end-to-end flows.
+
+### Scenario 3: "Unit tests pass but the app is broken"
+**Situation:** Integration/seam failures slip through.
+
+**Reasoning:** Unit tests don't cover the seams.
+
+**What you'd do:** Add integration tests for the seams (DB, API, service boundaries). See [[Integration Testing]].
+
+## Progressive Exercises
+1. **Beginner:** Draw the pyramid and label the three layers.
+2. **Intermediate:** For a chat app, place tests in the right layer (message logic → unit, DB → integration, login flow → E2E).
+3. **Advanced:** Take an inverted pyramid and re-allocate to a proper shape.
+4. **Engineering:** Design the test pyramid for a chat app and justify the volume at each layer.
+
+## Reasoning Quiz
+<details>
+<summary>1. Draw and describe the three layers of the test pyramid and their relative volume.</summary>
+Unit tests at the base (many), integration tests in the middle (some), E2E at the top (few). Volume decreases as cost, fragility, and runtime increase.
+</details>
+
+<details>
+<summary>2. Why is a pyramid better than 'all E2E'?</summary>
+E2E is slow, brittle, and hard to diagnose — a failure doesn't say which component broke. Unit/integration tests are fast, cheap, surgical, and catch the logic and seams where most regressions live.
+</details>
+
+<details>
+<summary>3. Why isn't 'all unit tests' enough?</summary>
+Unit tests don't catch integration/seam failures. You need integration tests for the seams and a few E2E for critical flows.
+</details>
+
+<details>
+<summary>4. What does the pyramid represent beyond a picture?</summary>
+The arithmetic of confidence-per-dollar — many cheap fast tests at the base, few slow E2E at the top, maximizing detection per unit of cost.
+</details>
+
 ## Quiz
 
 <details>

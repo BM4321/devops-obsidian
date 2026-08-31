@@ -201,6 +201,69 @@ The load balancer hides the two nodes. The queue decouples and absorbs spikes. T
 ## Case Study
 The chat app is a distributed system in miniature: frontend + API servers behind an LB in multiple regions, a message queue, and a database with replicas. When Alice sends a message, it's a write to the primary and a durable queue entry; Bob's client polls a **nearest replica**. During a network partition the app may serve reads from a stale replica (see [[CAP Theorem]]) while still accepting writes — it has chosen to favor availability and accept momentary inconsistency, exposing the fundamental tradeoff all distributed systems face.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What are the three fundamental challenges of distributed systems (partial failure, no global clock, network partitions), and why is none of them fixable?" Then explain why a timeout can't reliably distinguish a slow node from a dead one.
+
+## Common Wrong Mental Models
+- **Wrong:** "A distributed system is just several servers running the same app."
+  **Correct:** It's a system where components on networked computers coordinate by passing messages — and that introduces partial failure, no global clock, and partitions, which change how you must design.
+- **Wrong:** "A timeout reliably tells you a node is dead."
+  **Correct:** You can't distinguish "slow" from "dead" from "reply lost" — all look identical. A timeout infers failure, but the operation may have succeeded, hence idempotent retries.
+- **Wrong:** "Clocks are reliable for ordering across nodes."
+  **Correct:** Clocks drift; wall-clock comparisons across nodes are unreliable. Distributed systems use logical clocks (or consensus) for ordering.
+- **Wrong:** "These challenges are bugs you can fix."
+  **Correct:** They're physical properties of networks and hardware — you design *around* them, not eliminate them.
+
+## Scenarios
+
+### Scenario 1: "A request timed out — did it succeed?"
+**Situation:** A client times out on a write.
+
+**Reasoning:** You can't tell if the node was slow, dead, or the reply was lost. The write may have succeeded.
+
+**What you'd do:** Make the operation **idempotent** and retry — so a retry doesn't duplicate the effect. See [[Idempotency]].
+
+### Scenario 2: "Two nodes disagree on the order of events"
+**Situation:** Events appear in different orders on different nodes.
+
+**Reasoning:** No global clock; wall-clock ordering is unreliable.
+
+**What you'd do:** Use logical clocks or a consensus/ordering mechanism for a consistent order. See [[Ordering]] and [[Consensus]].
+
+### Scenario 3: "The network split and the system diverged"
+**Situation:** A partition isolates groups of nodes.
+
+**Reasoning:** During a partition you must choose availability or consistency.
+
+**What you'd do:** Decide your CP/AP posture and layer consistency + idempotency on top. See [[CAP Theorem]].
+
+## Progressive Exercises
+1. **Beginner:** Identify the three fundamental challenges in a simple two-node system.
+2. **Intermediate:** Reproduce a partial-failure scenario and design an idempotent retry.
+3. **Advanced:** Simulate a network partition and observe the availability/consistency tradeoff.
+4. **Engineering:** Design a chat app as a distributed system: where partial failure, clock, and partition challenges appear, and how you handle each.
+
+## Reasoning Quiz
+<details>
+<summary>1. What are the three fundamental challenges of distributed systems?</summary>
+Partial failure (nodes fail silently), no global clock (clocks drift), and network partitions (the network can split the system). None is fixable — they're physical properties of networks and hardware.
+</details>
+
+<details>
+<summary>2. Why can't a timeout reliably distinguish a slow node from a dead one?</summary>
+"Slow", "dead", and "reply lost" all look identical to the caller. A timeout picks an arbitrary bound and infers failure, but the operation may have succeeded — hence idempotent retries.
+</details>
+
+<details>
+<summary>3. Why can't you use wall-clock time for ordering across nodes?</summary>
+Clocks drift and aren't synchronized, so wall-clock comparisons are unreliable. Distributed systems use logical clocks or consensus for a consistent order.
+</details>
+
+<details>
+<summary>4. Why are these challenges 'designed around', not 'fixed'?</summary>
+They're physical properties of networks and hardware. You design for them (idempotency, retries, logical clocks, CP/AP choices) rather than trying to eliminate them.
+</details>
+
 ## Quiz
 <details>
 <summary>Answer</summary>

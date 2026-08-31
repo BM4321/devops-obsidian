@@ -113,6 +113,69 @@ Every index is a **write-tax + storage cost** you pay for a **read benefit**. Un
 ## Case Study
 The chat app indexes `messages(room_id, created_at DESC)` so loading a room's history is a targeted range scan, and `room_members(room_id, user_id)` as the composite PK so "who's in a room" is immediate. The **covering index** avoids a heap fetch on the hot "recent messages with author IDs" path.
 
+## Explain It Yourself
+> Without looking at the note, explain: "What is a B-tree index, why does it make lookups O(log n), and why does composite index column order matter?" Then explain why a function applied to a column defeats a plain index.
+
+## Common Wrong Mental Models
+- **Wrong:** "An index is a copy of the table."
+  **Correct:** An index is a separate, sorted structure (e.g., B-tree) mapping key values to row locations. It's not a copy of the data; it's a lookup structure.
+- **Wrong:** "More indexes are always better."
+  **Correct:** Each index costs **write overhead** (every insert/update must maintain it) and storage. Add indexes for real query patterns, not speculatively.
+- **Wrong:** "An index on a column makes any query on it fast."
+  **Correct:** A function applied to the column (`WHERE lower(email)=...`) defeats a plain index — the planner can't match the computed value to stored keys. Use a functional/expression index.
+- **Wrong:** "Composite index column order doesn't matter."
+  **Correct:** It sorts by the leading column first. It can serve queries on the leading column alone, but not a query filtering only on a trailing column. Put the most selective/commonly-filtered column first.
+
+## Scenarios
+
+### Scenario 1: "A query is slow despite an index on the column"
+**Situation:** `WHERE lower(email) = 'a@b.com'` is slow with an index on `email`.
+
+**Reasoning:** The `lower()` function means the planner can't use the plain index — it must compute `lower(email)` for every row.
+
+**What you'd do:** Create a **functional index** `CREATE INDEX ON users (lower(email))`. See the Senior Challenge below.
+
+### Scenario 2: "Writes got slower after adding indexes"
+**Situation:** Inserts/updates degrade.
+
+**Reasoning:** Every index must be maintained on each write. Too many indexes, or indexes not serving real queries, add write overhead.
+
+**What you'd do:** Review which indexes are actually used (e.g., `pg_stat_user_indexes`); drop unused ones. Add indexes for measured query patterns, not speculation.
+
+### Scenario 3: "The planner isn't using my index"
+**Situation:** `EXPLAIN` shows a seq scan despite an index.
+
+**Reasoning:** The planner may decide a seq scan is cheaper (small table, or the query returns a large fraction of rows), or the index can't serve the predicate (function, leading-column mismatch).
+
+**What you'd do:** Use `EXPLAIN (ANALYZE)` to see the plan and row estimates; check the predicate matches the index; consider a covering index for hot narrow reads.
+
+## Progressive Exercises
+1. **Beginner:** Create a table, add an index, and use `EXPLAIN` to see the plan change from seq scan to index scan.
+2. **Intermediate:** Create a composite index and test which queries use it (leading column vs trailing column).
+3. **Advanced:** Reproduce the `lower(email)` problem and fix it with a functional index.
+4. **Engineering:** Design the indexes for a chat app's hot queries (recent messages, user lookup) and justify each, considering write overhead.
+
+## Reasoning Quiz
+<details>
+<summary>1. Why does a function on a column defeat a plain index?</summary>
+The planner can't match the computed value (e.g., lower(email)) to the stored index keys, so it must scan. A functional/expression index on the computed value fixes it.
+</details>
+
+<details>
+<summary>2. Why does composite index column order matter?</summary>
+The index sorts by the leading column first. It serves queries on the leading column alone, but not queries filtering only on a trailing column. Put the most selective/commonly-filtered column first.
+</details>
+
+<details>
+<summary>3. What's the cost of adding an index, and when is it not worth it?</summary>
+Write overhead (every insert/update maintains it) and storage. Not worth it for speculative indexes, tiny tables, or write-heavy paths where the index isn't serving a real read pattern.
+</details>
+
+<details>
+<summary>4. Why might the planner ignore an index and do a seq scan?</summary>
+If the table is small, or the query returns a large fraction of rows (index would be slower than scanning), or the predicate can't use the index. Use EXPLAIN to see the actual decision.
+</details>
+
 ## Quiz
 <details>
 <summary>Why does every index slow down writes?</summary>

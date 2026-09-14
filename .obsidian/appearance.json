@@ -1,1 +1,6 @@
-{}
+{
+  "cssTheme": "Obsidian gruvbox",
+  "theme": "system",
+  "showViewHeader": true,
+  "showRibbon": true
+}

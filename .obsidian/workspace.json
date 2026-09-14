@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "02 - Foundations/Algorithms.md",
+                "file": "02 - Foundations/Linux/Services/Systemd.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Algorithms"
+              "title": "Systemd"
             }
           }
         ]
@@ -190,10 +190,12 @@
   },
   "active": "3214ca954712d9e1",
   "lastOpenFiles": [
+    "02 - Foundations/Linux/Fundamentals/Boot and System Concepts.md",
+    "15 - Cloud & Infrastructure/Kubernetes.md",
+    "02 - Foundations/Algorithms.md",
     "02 - Foundations/Linux/Filesystem/Files and Inodes.md",
     "02 - Foundations/Linux/Filesystem/Disk Management.md",
     "session-ses_fb62.md",
-    "02 - Foundations/Linux/Fundamentals/Boot and System Concepts.md",
     "02 - Foundations/Programming Fundamentals.md",
     "01 - Roadmap/Software Architecture Roadmap.md",
     "00 - Home/Home.md",
@@ -221,8 +223,6 @@
     "02 - Foundations/Git/Reasoning Quizzes.md",
     "02 - Foundations/Git/Scenarios and Exercises.md",
     "02 - Foundations/Git/Advanced/Stash and Worktrees.md",
-    "02 - Foundations/Git/Advanced/Git in CI-CD.md",
-    "02 - Foundations/Git/Advanced/Git Hooks.md",
     "02 - Foundations/Git/Recovery",
     "02 - Foundations/Git/History",
     "02 - Foundations/Git/Fundamentals"
